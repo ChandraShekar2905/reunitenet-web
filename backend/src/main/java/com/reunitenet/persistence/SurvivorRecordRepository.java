@@ -18,4 +18,9 @@ public interface SurvivorRecordRepository extends JpaRepository<SurvivorRecordEn
 
     @Query("select s from SurvivorRecordEntity s join fetch s.facility where s.recordId in :ids")
     List<SurvivorRecordEntity> findAllWithFacilityByIds(Collection<String> ids);
+
+    /** Survivors registered at each facility; facilities without any survivors are simply absent. */
+    @Query("select s.facility.facilityId as facilityId, count(s) as survivors from SurvivorRecordEntity s "
+            + "group by s.facility.facilityId")
+    List<FacilityCount> countByFacility();
 }

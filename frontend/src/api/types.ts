@@ -120,3 +120,17 @@ export interface ImportResult {
   recordsAdded: number
   duplicatesSkipped: number
 }
+
+export interface FacilityView {
+  facilityId: string
+  name: string
+  type: string | null
+  city: string | null
+  state: string | null
+  regionId: string
+  regionName: string
+  latitude: number | null
+  longitude: number | null
+  capacity: number | null
+  survivors: number
+}

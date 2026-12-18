@@ -6,6 +6,7 @@ import { CaseDetailPage } from './pages/CaseDetailPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ImportPage } from './pages/ImportPage'
 import { LoginPage } from './pages/LoginPage'
+import { MapPage } from './pages/MapPage'
 import { NewReportPage } from './pages/NewReportPage'
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
               <Route path="reports/new" element={<NewReportPage />} />
               <Route path="cases/:caseId" element={<CaseDetailPage />} />
               <Route path="imports" element={<ImportPage />} />
+              <Route path="map" element={<MapPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

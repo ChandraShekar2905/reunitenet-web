@@ -55,3 +55,11 @@
   --control-height: 36px;   /* buttons */
   --pill-height: 28px;      /* pills, tabs, small buttons */
 }
+
+/* Map pins by facility type: muted, and always named in the legend and popups (CLAUDE.md exception) */
+:root {
+  --pin-shelter: #4f7a8c;
+  --pin-hospital: #9c4a3c;
+  --pin-camp: #b08a3e;
+  --pin-other: #8a8a84;
+}
