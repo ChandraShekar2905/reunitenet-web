@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
+@WithMockUser(authorities = "IMPORT_DATA")        // ImportService is guarded by @PreAuthorize
 class FullDatasetSearchTest {
     private final ImportService imports;
     private final RegistryReader registry;

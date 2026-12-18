@@ -10,6 +10,7 @@ import com.reunitenet.persistence.CaseStore;
 import com.reunitenet.persistence.IncidentRepository;
 import com.reunitenet.persistence.RegionRepository;
 import com.reunitenet.persistence.RegistryReader;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,7 @@ public class CaseService {
     }
 
     /** Files a family's report and opens its case (status Open). */
+    @PreAuthorize("hasAuthority('FILE_REPORT')")
     public ReunificationCase fileReport(PersonProfile profile, String reporterName, String reporterPhone,
                                         String reporterEmail, String relationship, String lastSeenRegionId,
                                         String incidentId) {
@@ -58,6 +60,7 @@ public class CaseService {
     }
 
     /** Place-based search for a case; the results become its candidates. Mode defaults to child-priority for minors. */
+    @PreAuthorize("hasAuthority('SEARCH_MATCHES')")
     public CaseSearch search(String caseId, SearchMode mode) {
         ReunificationCase c = get(caseId);
         SearchMode m = mode != null ? mode : (c.getReport().isChild() ? SearchMode.CHILD_PRIORITY : SearchMode.STANDARD);
@@ -67,27 +70,33 @@ public class CaseService {
         return new CaseSearch(outcome, c);
     }
 
+    @PreAuthorize("hasAuthority('CONFIRM_MATCH')")
     public ReunificationCase confirm(String caseId, String recordId) {
         return change(caseId, c -> c.confirmMatch(recordId));
     }
 
+    @PreAuthorize("hasAuthority('REJECT_MATCH')")
     public ReunificationCase reject(String caseId) {
         return change(caseId, ReunificationCase::rejectMatch);
     }
 
+    @PreAuthorize("hasAuthority('REQUEST_REVIEW')")
     public ReunificationCase requestReview(String caseId, String recordId, String requestedBy) {
         return change(caseId, c -> c.requestReview(recordId, requestedBy));
     }
 
+    @PreAuthorize("hasAuthority('MARK_REUNITED')")
     public ReunificationCase markReunited(String caseId) {
         return change(caseId, ReunificationCase::markReunited);
     }
 
+    @PreAuthorize("hasAuthority('VIEW_DATA')")
     @Transactional(readOnly = true)
     public ReunificationCase get(String caseId) {
         return store.find(caseId).orElseThrow(() -> new CaseNotFoundException(caseId));
     }
 
+    @PreAuthorize("hasAuthority('VIEW_DATA')")
     @Transactional(readOnly = true)
     public List<ReunificationCase> list() {
         return store.findAll();

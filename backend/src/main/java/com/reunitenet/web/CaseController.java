@@ -2,6 +2,7 @@ package com.reunitenet.web;
 
 import com.reunitenet.service.CaseService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,8 +41,9 @@ public class CaseController {
     }
 
     @PostMapping("/{caseId}/review-request")
-    public CaseResponse requestReview(@PathVariable String caseId, @Valid @RequestBody RecordIdRequest r) {
-        return CaseResponse.of(cases.requestReview(caseId, r.recordId(), null));   // requester: Milestone 5
+    public CaseResponse requestReview(@PathVariable String caseId, @Valid @RequestBody RecordIdRequest r,
+                                      Authentication user) {
+        return CaseResponse.of(cases.requestReview(caseId, r.recordId(), user.getName()));
     }
 
     @PostMapping("/{caseId}/reunite")

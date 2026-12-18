@@ -4,6 +4,8 @@ import com.reunitenet.model.Gender;
 import com.reunitenet.model.MissingPersonReport;
 import com.reunitenet.model.PersonProfile;
 import com.reunitenet.model.SurvivorRecord;
+import com.reunitenet.security.Role;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -12,6 +14,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 /** Short ways to build reports and survivors in tests. */
 public final class TestData {
@@ -37,6 +42,15 @@ public final class TestData {
 
     public static SurvivorRecord survivor(String id, PersonProfile p, String facilityId, String incidentId) {
         return new SurvivorRecord(id, p, facilityId, facilityId + " facility", incidentId, LocalDate.of(2026, 11, 12));
+    }
+
+    /**
+     * Sends one MockMvc request as a signed-in demo user of this role, as if it carried a valid JWT
+     * (sub = "coordinator", role claim, and that role's authorities).
+     */
+    public static RequestPostProcessor as(Role role) {
+        String username = role.name().toLowerCase(Locale.ROOT);
+        return jwt().jwt(j -> j.subject(username).claim("role", role.name())).authorities(role.authorities());
     }
 
     /** The nine legacy facility exports, copied to src/test/resources/sample-data. */

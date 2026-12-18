@@ -3,3 +3,4 @@ legacy/
 .env.*
 .DS_Store
 design-reference/
+backend/application-local.properties

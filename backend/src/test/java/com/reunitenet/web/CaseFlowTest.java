@@ -4,6 +4,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.reunitenet.TestData;
 import com.reunitenet.TestcontainersConfiguration;
 import com.reunitenet.importer.ImportService;
+import com.reunitenet.security.Role;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,10 +13,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.reunitenet.TestData.as;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -30,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional
+@WithMockUser(authorities = "IMPORT_DATA")        // for importing the sample data in @BeforeEach
 class CaseFlowTest {
     private static final String MOHAMMAD = """
             {"fullName": "Mohammad Rahman", "age": 10, "gender": "M",
@@ -56,8 +60,17 @@ class CaseFlowTest {
 
     // ---------------------------------------------------------------- helpers
 
+    /** Requests are sent as the coordinator unless a test says otherwise. */
     private ResultActions postJson(String url, String json) throws Exception {
-        return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
+        return postJson(url, json, Role.COORDINATOR);
+    }
+
+    private ResultActions postJson(String url, String json, Role role) throws Exception {
+        return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json).with(as(role)));
+    }
+
+    private ResultActions getAs(String url) throws Exception {
+        return mvc.perform(get(url).with(as(Role.COORDINATOR)));
     }
 
     private String fileMohammad() throws Exception {
@@ -118,7 +131,7 @@ class CaseFlowTest {
                 .andExpect(jsonPath("$.candidates[0].breakdown['Phonetic Name']").value(0.95));
         flushAndClear();
 
-        mvc.perform(get("/api/cases/" + caseId))
+        getAs("/api/cases/" + caseId)
                 .andExpect(jsonPath("$.status").value("POSSIBLE_MATCH"))
                 .andExpect(jsonPath("$.candidates[0].recordId").value("RC-0042"))
                 .andExpect(jsonPath("$.candidates[0].breakdown['Description']").value(1.0))
@@ -143,10 +156,11 @@ class CaseFlowTest {
         searchFor(caseId);
         flushAndClear();
 
-        action(caseId, "review-request", "RC-0042")
+        postJson("/api/cases/" + caseId + "/review-request", "{\"recordId\": \"RC-0042\"}", Role.VOLUNTEER)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("POSSIBLE_MATCH"))
-                .andExpect(jsonPath("$.reviewRequest.recordId").value("RC-0042"));
+                .andExpect(jsonPath("$.reviewRequest.recordId").value("RC-0042"))
+                .andExpect(jsonPath("$.reviewRequest.requestedBy").value("volunteer"));        // from the token
         flushAndClear();
 
         action(caseId, "confirm", "RC-0042")
@@ -160,7 +174,7 @@ class CaseFlowTest {
                 .andExpect(jsonPath("$.active").value(false));
         flushAndClear();
 
-        mvc.perform(get("/api/cases/" + caseId))
+        getAs("/api/cases/" + caseId)
                 .andExpect(jsonPath("$.status").value("REUNITED"))
                 .andExpect(jsonPath("$.confirmedRecordId").value("RC-0042"))
                 .andExpect(jsonPath("$.history[*].text", hasItem("Confirmed -> Reunited")));
@@ -175,7 +189,7 @@ class CaseFlowTest {
         flushAndClear();
         action(caseId, "reject", null).andExpect(jsonPath("$.status").value("OPEN"));
         flushAndClear();
-        mvc.perform(get("/api/cases/" + caseId))
+        getAs("/api/cases/" + caseId)
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.candidates", hasSize(0)));
     }
@@ -195,7 +209,7 @@ class CaseFlowTest {
 
     @Test
     void unknownCasesAreNotFound() throws Exception {
-        mvc.perform(get("/api/cases/CASE-999999")).andExpect(status().isNotFound());
+        getAs("/api/cases/CASE-999999").andExpect(status().isNotFound());
         searchFor("CASE-999999").andExpect(status().isNotFound());
     }
 
@@ -205,7 +219,7 @@ class CaseFlowTest {
         String second = fileMohammad();
         searchFor(second);
         flushAndClear();
-        mvc.perform(get("/api/cases"))
+        getAs("/api/cases")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.caseId == '" + first + "')].candidates").value(contains(0)))
                 .andExpect(jsonPath("$[?(@.caseId == '" + second + "')].bestScorePercent").value(contains(94)));

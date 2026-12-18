@@ -9,6 +9,7 @@ import com.reunitenet.persistence.IncidentEntity;
 import com.reunitenet.persistence.IncidentRepository;
 import com.reunitenet.persistence.SurvivorRecordEntity;
 import com.reunitenet.persistence.SurvivorRecordRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +44,7 @@ public class ImportService {
     }
 
     /** One transaction: either the whole file is stored, or nothing is. */
+    @PreAuthorize("hasAuthority('IMPORT_DATA')")
     @Transactional
     public ImportResult importFile(String fileName, String content, String importedBy) {
         AbstractRecordSourceFactory factory = sources.getFactory(fileName);        // Factory Method

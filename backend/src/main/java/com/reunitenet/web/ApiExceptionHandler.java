@@ -8,6 +8,7 @@ import com.reunitenet.service.CaseNotFoundException;
 import com.reunitenet.service.UnknownReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -26,6 +27,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(UnknownFacilityException.class)
     ProblemDetail unknownFacility(UnknownFacilityException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+    }
+
+    /** Wrong password, wrong role tab, unknown user, locked or disabled: one answer, so nothing leaks. */
+    @ExceptionHandler(AuthenticationException.class)
+    ProblemDetail loginFailed(AuthenticationException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Sign-in failed: check your username, password and role.");
     }
 
     @ExceptionHandler(CaseNotFoundException.class)
