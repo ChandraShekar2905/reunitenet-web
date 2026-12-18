@@ -34,11 +34,14 @@ interface Options {
 export async function api<T>(path: string, { method = 'GET', body, skipAuthHandling = false }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (file uploads) sets its own multipart Content-Type with the boundary; everything else is JSON.
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
+  const payload = body === undefined ? undefined : isForm ? body : JSON.stringify(body)
 
   let res: Response
   try {
-    res = await fetch(API_URL + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    res = await fetch(API_URL + path, { method, headers, body: payload })
   } catch {
     throw new ApiError(0, 'Cannot reach the ReuniteNet server. Is the backend running?')
   }

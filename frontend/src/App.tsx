@@ -2,8 +2,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { AppShell } from './components/AppShell'
 import { RequireAuth } from './components/RequireAuth'
+import { CaseDetailPage } from './pages/CaseDetailPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { ImportPage } from './pages/ImportPage'
 import { LoginPage } from './pages/LoginPage'
+import { NewReportPage } from './pages/NewReportPage'
 
 export default function App() {
   return (
@@ -14,6 +17,9 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route element={<AppShell />}>
               <Route index element={<DashboardPage />} />
+              <Route path="reports/new" element={<NewReportPage />} />
+              <Route path="cases/:caseId" element={<CaseDetailPage />} />
+              <Route path="imports" element={<ImportPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

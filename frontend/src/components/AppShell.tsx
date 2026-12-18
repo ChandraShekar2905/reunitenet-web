@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import { can } from '../auth/permissions'
 import { Footer } from './Footer'
 import { Wordmark } from './Wordmark'
 
@@ -12,7 +13,9 @@ export function AppShell() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-lg)' }}>
           <Wordmark />
           <nav className="pill-row" aria-label="Main">
-            <NavLink to="/" end className="pill">Dashboard</NavLink>
+            <NavLink to="/" end className="pill">Cases</NavLink>
+            {can(user, 'FILE_REPORT') && <NavLink to="/reports/new" className="pill">File report</NavLink>}
+            {can(user, 'IMPORT_DATA') && <NavLink to="/imports" className="pill">Import</NavLink>}
           </nav>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>

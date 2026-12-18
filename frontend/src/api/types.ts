@@ -34,3 +34,89 @@ export interface CaseSummary {
   bestScorePercent: number | null
   awaitingReview: boolean
 }
+
+export interface CandidateView {
+  recordId: string
+  fullName: string
+  age: number | null
+  gender: string
+  facilityId: string
+  facilityName: string
+  incidentId: string | null
+  totalScore: number
+  scorePercent: number
+  /** Strategy name → score 0..1, in the order the strategies ran. */
+  breakdown: Record<string, number>
+}
+
+export interface ReportView {
+  reportId: string
+  fullName: string
+  age: number | null
+  gender: string
+  lastKnownLocation: string | null
+  description: string | null
+  lastSeenRegionId: string | null
+  incidentId: string | null
+  reporterName: string
+  reporterPhone: string | null
+  reporterEmail: string | null
+  relationship: string | null
+  reportedAt: string
+}
+
+export interface CaseResponse {
+  caseId: string
+  status: CaseStatus
+  statusLabel: string
+  active: boolean
+  priority: boolean
+  report: ReportView
+  candidates: CandidateView[]
+  confirmedRecordId: string | null
+  reviewRequest: { recordId: string; score: number; requestedBy: string; requestedAt: string } | null
+  history: { at: string; text: string }[]
+}
+
+export type SearchMode = 'STANDARD' | 'CHILD_PRIORITY'
+
+export interface SearchResponse {
+  caseId: string
+  status: CaseStatus
+  mode: SearchMode
+  modeLabel: string
+  scopeLabel: string
+  widened: boolean
+  steps: { scope: string; candidates: number; bestScore: number }[]
+  candidates: CandidateView[]
+}
+
+export interface FileReportRequest {
+  fullName: string
+  age?: number
+  gender?: string
+  lastKnownLocation?: string
+  description?: string
+  lastSeenRegionId?: string
+  incidentId?: string
+  reporterName: string
+  reporterPhone?: string
+  reporterEmail?: string
+  relationship?: string
+}
+
+export interface ReferenceData {
+  regions: { regionId: string; name: string; state: string }[]
+  incidents: { incidentId: string; name: string; type: string }[]
+}
+
+export interface ImportResult {
+  datasetId: string | null
+  fileName: string
+  format: 'CSV' | 'XML' | 'LEGACY_TXT'
+  sourceName: string
+  facilityId: string
+  recordsRead: number
+  recordsAdded: number
+  duplicatesSkipped: number
+}
