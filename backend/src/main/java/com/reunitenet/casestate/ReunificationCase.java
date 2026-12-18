@@ -1,0 +1,98 @@
+package com.reunitenet.casestate;
+
+import com.reunitenet.model.MatchResult;
+import com.reunitenet.model.MissingPersonReport;
+
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * State pattern - Context. Tracks one search from the family's report to reunion.
+ * Every lifecycle action is delegated to the current state, through CaseStateAPI only.
+ */
+public class ReunificationCase {
+    private final String caseId;
+    private final MissingPersonReport report;
+    private final Clock clock;
+    private CaseStateAPI state = OpenState.INSTANCE;
+    private List<MatchResult> candidates = new ArrayList<>();
+    private MatchResult confirmedMatch;
+    private ReviewRequest reviewRequest;
+    private final List<CaseEvent> history = new ArrayList<>();
+
+    public ReunificationCase(String caseId, MissingPersonReport report) {
+        this(caseId, report, Clock.systemUTC());
+    }
+
+    /** The clock decides history and review timestamps; tests pass a fixed one. */
+    public ReunificationCase(String caseId, MissingPersonReport report, Clock clock) {
+        this.caseId = caseId;
+        this.report = report;
+        this.clock = clock;
+        log("Case created from report " + report.reportId() + " (status: Open)");
+    }
+
+    // ---------------------------------------------------------------- lifecycle (delegated to the state)
+
+    public void onMatchFound(List<MatchResult> results) {
+        if (results.isEmpty()) {
+            log("Search returned no matches");
+            return;
+        }
+        state.onMatchFound(this);                    // validates and transitions
+        this.candidates = new ArrayList<>(results);
+        log("Search returned " + results.size() + " candidate(s); best " + results.get(0).scorePercent() + "%");
+    }
+
+    public void confirmMatch(String recordId)                       { state.confirmMatch(this, recordId); }
+    public void rejectMatch()                                       { state.rejectMatch(this); }
+    public void markReunited()                                      { state.markReunited(this); }
+    public void requestReview(String recordId, String requestedBy)  { state.requestReview(this, recordId, requestedBy); }
+
+    // ---------------------------------------------------------------- used by the states only
+
+    void setState(CaseStateAPI next) {
+        log(state.getStatus().getLabel() + " -> " + next.getStatus().getLabel());
+        this.state = next;
+    }
+
+    /** A candidate from the current list, or the given error: states never act on a match that was not offered. */
+    MatchResult listedCandidate(String recordId, String error) {
+        return candidates.stream().filter(m -> m.recordId().equals(recordId)).findFirst()
+                .orElseThrow(() -> new IllegalStateException(error));
+    }
+
+    void setConfirmedMatch(MatchResult m) {
+        this.confirmedMatch = m;
+        log("Confirmed match: " + m.survivor().profile().getFullName() + " at " + m.survivor().facilityName());
+    }
+
+    void setReviewRequest(MatchResult m, String requestedBy) {
+        this.reviewRequest = new ReviewRequest(m.recordId(), m.totalScore(), requestedBy, clock.instant());
+        log("Review requested by " + requestedBy + " for " + m.survivor().profile().getFullName()
+                + " (" + m.scorePercent() + "%)");
+    }
+
+    void clearReviewRequest() { this.reviewRequest = null; }
+
+    void clearCandidates() {
+        this.candidates = new ArrayList<>();
+        log("Candidates rejected by volunteer");
+    }
+
+    private void log(String text) { history.add(new CaseEvent(clock.instant(), text)); }
+
+    // ---------------------------------------------------------------- queries
+
+    public String getCaseId()                { return caseId; }
+    public MissingPersonReport getReport()   { return report; }
+    public CaseStatus getStatus()            { return state.getStatus(); }
+    public boolean isActive()                { return state.isActive(); }
+    public List<MatchResult> getCandidates() { return Collections.unmodifiableList(candidates); }
+    public MatchResult getConfirmedMatch()   { return confirmedMatch; }
+    public ReviewRequest getReviewRequest()  { return reviewRequest; }
+    public boolean isAwaitingReview()        { return reviewRequest != null; }
+    public List<CaseEvent> getHistory()      { return Collections.unmodifiableList(history); }
+}
