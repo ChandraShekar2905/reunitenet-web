@@ -8,16 +8,16 @@ final class OpenState implements CaseStateAPI {
 
     @Override public void onMatchFound(ReunificationCase c) { c.setState(PossibleMatchState.INSTANCE); }
     @Override public void confirmMatch(ReunificationCase c, String recordId) {
-        throw new IllegalStateException("No match has been found yet.");
+        throw new InvalidTransitionException("No match has been found yet.");
     }
     @Override public void rejectMatch(ReunificationCase c) {
-        throw new IllegalStateException("There is no match to reject.");
+        throw new InvalidTransitionException("There is no match to reject.");
     }
     @Override public void markReunited(ReunificationCase c) {
-        throw new IllegalStateException("A match must be confirmed first.");
+        throw new InvalidTransitionException("A match must be confirmed first.");
     }
     @Override public void requestReview(ReunificationCase c, String recordId, String by) {
-        throw new IllegalStateException("Search for matches before requesting a review.");
+        throw new InvalidTransitionException("Search for matches before requesting a review.");
     }
     @Override public boolean isActive()     { return true; }
     @Override public CaseStatus getStatus() { return CaseStatus.OPEN; }

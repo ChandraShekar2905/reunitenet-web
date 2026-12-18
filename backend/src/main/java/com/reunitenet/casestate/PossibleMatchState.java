@@ -21,7 +21,7 @@ final class PossibleMatchState implements CaseStateAPI {
         c.setState(OpenState.INSTANCE);
     }
     @Override public void markReunited(ReunificationCase c) {
-        throw new IllegalStateException("Confirm the match before marking reunited.");
+        throw new InvalidTransitionException("Confirm the match before marking reunited.");
     }
     @Override public void requestReview(ReunificationCase c, String recordId, String by) {
         MatchResult m = c.listedCandidate(recordId, "Only one of the listed candidates can be sent for review.");

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public final class TestData {
 
     public static MissingPersonReport report(PersonProfile p, String lastSeenRegionId, String incidentId) {
         return new MissingPersonReport("R1", p, "Reporter", "555", null, "Parent",
-                lastSeenRegionId, incidentId, LocalDate.of(2026, 11, 12));
+                lastSeenRegionId, incidentId, Instant.parse("2026-11-12T15:00:00Z"));
     }
 
     public static SurvivorRecord survivor(String name, int age, String location, String description) {

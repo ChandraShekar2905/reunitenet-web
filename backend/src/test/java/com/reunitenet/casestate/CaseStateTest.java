@@ -99,4 +99,20 @@ class CaseStateTest {
         c.rejectMatch();
         assertFalse(c.isAwaitingReview());
     }
+
+    @Test
+    void aRestoredCaseContinuesWhereItLeftOff() {
+        ReunificationCase original = newCase();
+        original.onMatchFound(List.of(match("S1")));
+        original.requestReview("S1", "Sam Patel");
+
+        ReunificationCase restored = ReunificationCase.restore("CASE-1", original.getReport(), original.getStatus(),
+                original.getCandidates(), null, original.getReviewRequest(), original.getHistory(),
+                Clock.fixed(NOW, ZoneOffset.UTC));
+        assertEquals(CaseStatus.POSSIBLE_MATCH, restored.getStatus());
+        assertEquals(original.getHistory(), restored.getHistory());             // nothing new logged by restoring
+        assertTrue(restored.isAwaitingReview());
+        restored.confirmMatch("S1");                                           // the right State was restored
+        assertEquals(CaseStatus.CONFIRMED, restored.getStatus());
+    }
 }

@@ -6,8 +6,8 @@ final class ReunitedState implements CaseStateAPI {
 
     private ReunitedState() { }
 
-    private static IllegalStateException closed() {
-        return new IllegalStateException("This case is closed: the family has been reunited.");
+    private static InvalidTransitionException closed() {
+        return new InvalidTransitionException("This case is closed: the family has been reunited.");
     }
 
     @Override public void onMatchFound(ReunificationCase c)                          { throw closed(); }

@@ -34,6 +34,39 @@ public class ReunificationCase {
         log("Case created from report " + report.reportId() + " (status: Open)");
     }
 
+    private ReunificationCase(String caseId, MissingPersonReport report, Clock clock, CaseStatus status) {
+        this.caseId = caseId;
+        this.report = report;
+        this.clock = clock;
+        this.state = stateFor(status);
+    }
+
+    /**
+     * Rebuilds a saved case exactly as it was (used when loading from the database); writes no history.
+     * confirmedRecordId must name one of the candidates, or be null.
+     */
+    public static ReunificationCase restore(String caseId, MissingPersonReport report, CaseStatus status,
+                                            List<MatchResult> candidates, String confirmedRecordId,
+                                            ReviewRequest reviewRequest, List<CaseEvent> history, Clock clock) {
+        ReunificationCase c = new ReunificationCase(caseId, report, clock, status);
+        c.candidates = new ArrayList<>(candidates);
+        c.confirmedMatch = confirmedRecordId == null ? null
+                : c.listedCandidate(confirmedRecordId, "Confirmed record " + confirmedRecordId + " is not a candidate");
+        c.reviewRequest = reviewRequest;
+        c.history.addAll(history);
+        return c;
+    }
+
+    /** The one shared instance for each status: states hold no data. */
+    private static CaseStateAPI stateFor(CaseStatus status) {
+        return switch (status) {
+            case OPEN -> OpenState.INSTANCE;
+            case POSSIBLE_MATCH -> PossibleMatchState.INSTANCE;
+            case CONFIRMED -> ConfirmedState.INSTANCE;
+            case REUNITED -> ReunitedState.INSTANCE;
+        };
+    }
+
     // ---------------------------------------------------------------- lifecycle (delegated to the state)
 
     public void onMatchFound(List<MatchResult> results) {
@@ -61,7 +94,7 @@ public class ReunificationCase {
     /** A candidate from the current list, or the given error: states never act on a match that was not offered. */
     MatchResult listedCandidate(String recordId, String error) {
         return candidates.stream().filter(m -> m.recordId().equals(recordId)).findFirst()
-                .orElseThrow(() -> new IllegalStateException(error));
+                .orElseThrow(() -> new InvalidTransitionException(error));
     }
 
     void setConfirmedMatch(MatchResult m) {
@@ -71,7 +104,8 @@ public class ReunificationCase {
 
     void setReviewRequest(MatchResult m, String requestedBy) {
         this.reviewRequest = new ReviewRequest(m.recordId(), m.totalScore(), requestedBy, clock.instant());
-        log("Review requested by " + requestedBy + " for " + m.survivor().profile().getFullName()
+        log("Review requested" + (requestedBy == null ? "" : " by " + requestedBy)
+                + " for " + m.survivor().profile().getFullName()
                 + " (" + m.scorePercent() + "%)");
     }
 

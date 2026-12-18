@@ -1,0 +1,88 @@
+package com.reunitenet.persistence;
+
+import com.reunitenet.casestate.ReunificationCase;
+import com.reunitenet.casestate.ReviewRequest;
+import com.reunitenet.model.MatchResult;
+import com.reunitenet.model.SurvivorRecord;
+import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Saves and loads ReunificationCase objects (report, case row, candidates, review request). */
+@Component
+@Transactional
+public class CaseStore {
+    private final ReunificationCaseRepository cases;
+    private final ReviewRequestRepository reviews;
+    private final SurvivorRecordRepository survivors;
+    private final Clock clock;
+    private final EntityManager em;
+
+    public CaseStore(ReunificationCaseRepository cases, ReviewRequestRepository reviews,
+                     SurvivorRecordRepository survivors, Clock clock, EntityManager em) {
+        this.em = em;
+        this.cases = cases;
+        this.reviews = reviews;
+        this.survivors = survivors;
+        this.clock = clock;
+    }
+
+    /** "CASE-7" and "RPT-7" share one number. */
+    public long nextNumber() { return cases.nextIdNumber(); }
+
+    /**
+     * Saves a new case together with its report.
+     * persist(), not the repository's save(): our ids are assigned (CASE-7), so save() would assume the row
+     * already exists and merge() a copy instead of making this new entity managed.
+     */
+    public void create(ReunificationCase c) {
+        em.persist(new ReunificationCaseEntity(c, MissingPersonReportEntity.from(c.getReport())));
+    }
+
+    /** Writes the case's current state over the saved one. */
+    public void save(ReunificationCase c) {
+        ReunificationCaseEntity e = cases.findById(c.getCaseId())
+                .orElseThrow(() -> new IllegalArgumentException("Case " + c.getCaseId() + " was never created"));
+        e.apply(c);                              // a managed entity: changes are written at commit, no save() needed
+        ReviewRequest r = c.getReviewRequest();
+        if (r != null) reviews.save(ReviewRequestEntity.from(c.getCaseId(), r));
+        else reviews.deleteById(c.getCaseId());
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ReunificationCase> find(String caseId) {
+        return cases.findById(caseId).map(e -> toDomain(e, reviews.findById(caseId).map(ReviewRequestEntity::toDomain).orElse(null)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReunificationCase> findAll() {
+        Map<String, ReviewRequest> reviewByCase = reviews.findAll().stream()
+                .collect(Collectors.toMap(ReviewRequestEntity::getCaseId, ReviewRequestEntity::toDomain));
+        return cases.findAllWithReportAndCandidates().stream()
+                .map(e -> toDomain(e, reviewByCase.get(e.getCaseId())))
+                .sorted(Comparator.comparingLong(c -> Long.parseLong(c.getCaseId().replaceAll("\\D", ""))))   // CASE-2 before CASE-10
+                .toList();
+    }
+
+    private ReunificationCase toDomain(ReunificationCaseEntity e, ReviewRequest review) {
+        Set<String> ids = e.getCandidates().stream().map(MatchResultEntity::getRecordId).collect(Collectors.toSet());
+        Map<String, SurvivorRecord> survivorById = ids.isEmpty() ? Map.of()
+                : survivors.findAllWithFacilityByIds(ids).stream().map(SurvivorRecordEntity::toDomain)
+                        .collect(Collectors.toMap(SurvivorRecord::recordId, Function.identity()));
+        List<MatchResult> candidates = e.getCandidates().stream()
+                .map(m -> new MatchResult(survivorById.get(m.getRecordId()), m.getTotalScore(), m.getBreakdown()))
+                .sorted(Comparator.comparingDouble(MatchResult::totalScore).reversed())
+                .toList();
+        return ReunificationCase.restore(e.getCaseId(), e.getReport().toDomain(), e.getStatus(), candidates,
+                e.getConfirmedRecordId(), review, e.getHistory(), clock);
+    }
+}

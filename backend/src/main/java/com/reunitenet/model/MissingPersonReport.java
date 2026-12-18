@@ -1,6 +1,6 @@
 package com.reunitenet.model;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Objects;
 
 /**
@@ -10,7 +10,7 @@ import java.util.Objects;
  */
 public record MissingPersonReport(String reportId, PersonProfile profile, String reporterName, String reporterPhone,
                                   String reporterEmail, String relationship, String lastSeenRegionId,
-                                  String incidentId, LocalDate dateReported) {
+                                  String incidentId, Instant reportedAt) {
 
     public MissingPersonReport {
         Objects.requireNonNull(reportId, "reportId");
