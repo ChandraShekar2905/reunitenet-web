@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mass-casualty incident - many patients arrived unidentified -->
+<hospitalExport facility="Lakeshore General Hospital" facilityId="CHI-LGH" exported="2026-11-14T18:00:00">
+  <patient mrn="LGH-301">
+    <name><given></given><family></family></name>
+    <estimatedAge>5</estimatedAge><sex>F</sex>
+    <broughtFrom>Union Station</broughtFrom>
+    <clinicalNotes>Unidentified girl, yellow raincoat, pink boots, says her name is Lily, very frightened</clinicalNotes>
+    <photo>photos/lgh_301.png</photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-302">
+    <name><given>David</given><family>Cohen</family></name>
+    <estimatedAge>38</estimatedAge><sex>M</sex>
+    <broughtFrom>Union Station</broughtFrom>
+    <clinicalNotes>Shrapnel wounds, navy suit, wedding ring</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-303">
+    <name><given>Aaliyah</given><family>Washington</family></name>
+    <estimatedAge>27</estimatedAge><sex>F</sex>
+    <broughtFrom>Union Station</broughtFrom>
+    <clinicalNotes>Burns, red coat, braided hair</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-304">
+    <name><given>Patrick</given><family>O'Brien</family></name>
+    <estimatedAge>61</estimatedAge><sex>M</sex>
+    <broughtFrom>Canal Street</broughtFrom>
+    <clinicalNotes>Hearing loss, grey beard, Cubs cap</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-305">
+    <name><given>Sun-hee</given><family>Choi</family></name>
+    <estimatedAge>44</estimatedAge><sex>F</sex>
+    <broughtFrom>Union Station</broughtFrom>
+    <clinicalNotes>Concussion, glasses, black trench coat</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-306">
+    <name><given>Jamal</given><family>Ahmed</family></name>
+    <estimatedAge>19</estimatedAge><sex>M</sex>
+    <broughtFrom>Canal Street</broughtFrom>
+    <clinicalNotes>Leg injury, university hoodie, backpack</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-307">
+    <name><given>Wei</given><family>Chen</family></name>
+    <estimatedAge>72</estimatedAge><sex>M</sex>
+    <broughtFrom>Union Station</broughtFrom>
+    <clinicalNotes>Smoke inhalation, cane, brown cardigan, speaks Mandarin</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-308">
+    <name><given>Megan</given><family>Kowalski</family></name>
+    <estimatedAge>31</estimatedAge><sex>F</sex>
+    <broughtFrom>West Loop</broughtFrom>
+    <clinicalNotes>Broken arm, pregnant</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-13</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+  <patient mrn="LGH-309">
+    <name><given>Luis</given><family>Ramirez</family></name>
+    <estimatedAge>9</estimatedAge><sex>M</sex>
+    <broughtFrom>Union Station</broughtFrom>
+    <clinicalNotes>Cuts on face, Bulls t-shirt, missing shoe</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-13</admitted><incident>CHI-ATTACK</incident>
+  </patient>
+</hospitalExport>

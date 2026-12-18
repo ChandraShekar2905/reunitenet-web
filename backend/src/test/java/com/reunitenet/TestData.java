@@ -5,7 +5,12 @@ import com.reunitenet.model.MissingPersonReport;
 import com.reunitenet.model.PersonProfile;
 import com.reunitenet.model.SurvivorRecord;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 
 /** Short ways to build reports and survivors in tests. */
 public final class TestData {
@@ -31,5 +36,21 @@ public final class TestData {
 
     public static SurvivorRecord survivor(String id, PersonProfile p, String facilityId, String incidentId) {
         return new SurvivorRecord(id, p, facilityId, facilityId + " facility", incidentId, LocalDate.of(2026, 11, 12));
+    }
+
+    /** The nine legacy facility exports, copied to src/test/resources/sample-data. */
+    public static final List<String> SAMPLE_FILES = List.of(
+            "btr_redcross_camp.txt", "chi_lakeshore_hospital.xml", "glv_island_shelter.csv",
+            "hou_bayou_city_shelter.csv", "hou_st_marys_hospital.xml", "nol_crescent_city_medical.xml",
+            "pdx_coastal_center.csv", "sac_fairgrounds_shelter.csv", "sea_puget_sound_camp.txt");
+
+    /** Content of one sample export, read from the test classpath. */
+    public static String sampleFile(String name) {
+        try (InputStream in = TestData.class.getResourceAsStream("/sample-data/" + name)) {
+            if (in == null) throw new IllegalArgumentException("No sample file " + name);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

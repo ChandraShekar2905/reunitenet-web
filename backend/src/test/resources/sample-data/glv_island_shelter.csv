@@ -1,0 +1,12 @@
+# facility: Galveston Island Community Shelter
+# facility-id: GLV-ICS
+# Hurricane Delta landfall shelter
+shelter_id,full_name,age,sex,found_at,description,photo,registered,incident
+GIS-01,Linh Nguyen,31,F,Galveston Seawall,"white sweater, carrying documents",,2026-11-10,HURR-DELTA
+GIS-02,Chidi Okonkwo,12,M,Galveston,"red cap, school bag",,2026-11-10,HURR-DELTA
+GIS-03,Jon Smyth,44,M,Kemah,"grey coat, beard, tattoo right arm",,2026-11-10,HURR-DELTA
+GIS-04,Dmitri Ivanov,37,M,Galveston,"leather jacket, limping",,2026-11-11,HURR-DELTA
+GIS-05,Layla Hassan,7,F,Galveston,"purple backpack, two braids",,2026-11-11,HURR-DELTA
+GIS-06,Klaus Mueller,66,M,Texas City,"walking frame, green cardigan",,2026-11-11,HURR-DELTA
+GIS-07,Tolu Adeyemi,25,F,Galveston,medical volunteer vest,,2026-11-12,HURR-DELTA
+GIS-08,Maria Santos,3,F,Texas City,"red shoes, holding blanket",,2026-11-12,HURR-DELTA

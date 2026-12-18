@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Patients from both the hurricane and the chemical plant explosion -->
+<hospitalExport facility="St. Mary's General Hospital" facilityId="HOU-SMH" exported="2026-11-14T18:00:00">
+  <patient mrn="SMH-2201">
+    <name><given>Grace</given><family>Okafor</family></name>
+    <estimatedAge>71</estimatedAge><sex>F</sex>
+    <broughtFrom>Kashmere Gardens, Houston</broughtFrom>
+    <clinicalNotes>Grey cardigan, uses a walking cane, glasses, hypertension</clinicalNotes>
+    <photo>photos/smh_2201.png</photo>
+    <admitted>2026-11-11</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="SMH-2202">
+    <name><given>Mohammed</given><family>Rehman</family></name>
+    <estimatedAge>34</estimatedAge><sex>M</sex>
+    <broughtFrom>Channelview</broughtFrom>
+    <clinicalNotes>Chemical burns on arms, blue work shirt</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-11</admitted><incident>HCP-EXPL</incident>
+  </patient>
+  <patient mrn="SMH-2203">
+    <name><given>Elena</given><family>Petrova</family></name>
+    <estimatedAge>52</estimatedAge><sex>F</sex>
+    <broughtFrom>Midtown, Houston</broughtFrom>
+    <clinicalNotes>Hypothermia, red coat, pearl earrings</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-11</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="SMH-2204">
+    <name><given>Kwame</given><family>Mensah</family></name>
+    <estimatedAge>23</estimatedAge><sex>M</sex>
+    <broughtFrom>Pasadena</broughtFrom>
+    <clinicalNotes>Lacerations, dreadlocks, university hoodie</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HCP-EXPL</incident>
+  </patient>
+  <patient mrn="SMH-2205">
+    <name><given>Ana</given><family>Silva</family></name>
+    <estimatedAge>unknown</estimatedAge><sex>F</sex>
+    <broughtFrom>Harrisburg, Houston</broughtFrom>
+    <clinicalNotes>Unconscious on arrival, green jacket, wedding ring</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HCP-EXPL</incident>
+  </patient>
+  <patient mrn="SMH-2206">
+    <name><given>Noah</given><family>Johnson</family></name>
+    <estimatedAge>15</estimatedAge><sex>M</sex>
+    <broughtFrom>Bellaire</broughtFrom>
+    <clinicalNotes>Broken wrist, skateboard, black cap</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="SMH-2207">
+    <name><given>Rosa</given><family>Gonzalez</family></name>
+    <estimatedAge>80</estimatedAge><sex>F</sex>
+    <broughtFrom>Kemah</broughtFrom>
+    <clinicalNotes>Diabetic, wheelchair user, blue shawl</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="SMH-2208">
+    <name><given>Arjun</given><family>Patel</family></name>
+    <estimatedAge>41</estimatedAge><sex>M</sex>
+    <broughtFrom>Channelview</broughtFrom>
+    <clinicalNotes>Smoke inhalation, white shirt, wristwatch</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-13</admitted><incident>HCP-EXPL</incident>
+  </patient>
+  <patient mrn="SMH-2209">
+    <name><given>Yusuf</given><family>Rahman</family></name>
+    <estimatedAge>68</estimatedAge><sex>M</sex>
+    <broughtFrom>Harrisburg, Houston</broughtFrom>
+    <clinicalNotes>Elderly man, white beard, prayer cap, asking for his grandson</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-13</admitted><incident>HCP-EXPL</incident>
+  </patient>
+  <patient mrn="SMH-2210">
+    <name><given>Chloe</given><family>Dubois</family></name>
+    <estimatedAge>19</estimatedAge><sex>F</sex>
+    <broughtFrom>Midtown, Houston</broughtFrom>
+    <clinicalNotes>Sprained ankle, purple hair, nose ring</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-13</admitted><incident>HURR-DELTA</incident>
+  </patient>
+</hospitalExport>

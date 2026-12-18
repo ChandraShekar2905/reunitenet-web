@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hurricane Delta casualties -->
+<hospitalExport facility="Crescent City Medical Center" facilityId="NOL-CMC" exported="2026-11-14T18:00:00">
+  <patient mrn="CCM-501">
+    <name><given>Jean</given><family>Baptiste</family></name>
+    <estimatedAge>45</estimatedAge><sex>M</sex>
+    <broughtFrom>Lower Ninth Ward</broughtFrom>
+    <clinicalNotes>Leg fracture, Saints jersey</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-10</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-502">
+    <name><given>Keisha</given><family>Johnson</family></name>
+    <estimatedAge>22</estimatedAge><sex>F</sex>
+    <broughtFrom>Gentilly</broughtFrom>
+    <clinicalNotes>Pregnant, blue scrubs</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-10</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-503">
+    <name><given>Thanh</given><family>Pham</family></name>
+    <estimatedAge>77</estimatedAge><sex>M</sex>
+    <broughtFrom>New Orleans East</broughtFrom>
+    <clinicalNotes>Insulin dependent, grey cap</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-11</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-504">
+    <name><given></given><family></family></name>
+    <estimatedAge>8</estimatedAge><sex>F</sex>
+    <broughtFrom>Treme</broughtFrom>
+    <clinicalNotes>Unidentified girl, rainbow backpack, speaks French</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-11</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-505">
+    <name><given>Marcus</given><family>Robinson</family></name>
+    <estimatedAge>36</estimatedAge><sex>M</sex>
+    <broughtFrom>Algiers</broughtFrom>
+    <clinicalNotes>Hypothermia, tattoo on neck</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-11</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-506">
+    <name><given>Claire</given><family>Fontenot</family></name>
+    <estimatedAge>59</estimatedAge><sex>F</sex>
+    <broughtFrom>Metairie</broughtFrom>
+    <clinicalNotes>Broken arm, pearl necklace</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-507">
+    <name><given>Darnell</given><family>Brooks</family></name>
+    <estimatedAge>12</estimatedAge><sex>M</sex>
+    <broughtFrom>Lower Ninth Ward</broughtFrom>
+    <clinicalNotes>Asthma attack, red sneakers</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HURR-DELTA</incident>
+  </patient>
+  <patient mrn="CCM-508">
+    <name><given>Sophie</given><family>Landry</family></name>
+    <estimatedAge>4</estimatedAge><sex>F</sex>
+    <broughtFrom>Gentilly</broughtFrom>
+    <clinicalNotes>Pink raincoat, stuffed rabbit</clinicalNotes>
+    <photo></photo>
+    <admitted>2026-11-12</admitted><incident>HURR-DELTA</incident>
+  </patient>
+</hospitalExport>

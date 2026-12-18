@@ -1,0 +1,14 @@
+# facility: Capitol Fairgrounds Shelter
+# facility-id: SAC-CFS
+# Sacramento River levee breach
+shelter_id,full_name,age,sex,found_at,description,photo,registered,incident
+CFS-101,Miguel Hernandez,42,M,West Sacramento,"farm boots, straw hat",,2026-11-08,SAC-FLOOD
+CFS-102,Lucia Hernandez,11,F,West Sacramento,"purple glasses, soccer jersey",,2026-11-08,SAC-FLOOD
+CFS-103,Gurpreet Singh,50,M,Natomas,"orange turban, grey beard",,2026-11-08,SAC-FLOOD
+CFS-104,Emily Carter,28,F,Natomas,"service dog, hearing aid",,2026-11-09,SAC-FLOOD
+CFS-105,Noah Carter,6,M,Natomas,"spiderman jacket, peanut allergy",,2026-11-09,SAC-FLOOD
+CFS-106,Olga Kuznetsova,74,F,Rio Linda,"wheelchair, blue shawl",,2026-11-09,SAC-FLOOD
+CFS-107,Tyrone Davis,33,M,Del Paso Heights,"construction vest, cut on forehead",,2026-11-09,SAC-FLOOD
+CFS-108,Ava Thompson,15,F,Rio Linda,"braces, green backpack",,2026-11-10,SAC-FLOOD
+CFS-109,Hiro Yamamoto,64,M,Elk Grove,"walking cane, reading glasses",,2026-11-10,SAC-FLOOD
+CFS-110,Grace Okafor,34,F,Elk Grove,"nurse scrubs, braided hair",,2026-11-10,SAC-FLOOD

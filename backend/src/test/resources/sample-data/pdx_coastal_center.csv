@@ -1,0 +1,13 @@
+# facility: Portland Coastal Evacuation Center
+# facility-id: PDX-CEC
+# Coastal tsunami evacuees
+shelter_id,full_name,age,sex,found_at,description,photo,registered,incident
+PCE-01,Rachel Green,36,F,Seaside OR,"tsunami evacuee, red fleece",,2026-11-09,CASCADIA
+PCE-02,Ben Green,7,M,Seaside OR,"glasses, Lego t-shirt",,2026-11-09,CASCADIA
+PCE-03,Hector Morales,49,M,Astoria,"fishing boots, grey beard",,2026-11-09,CASCADIA
+PCE-04,Ingrid Johansson,71,F,Cannon Beach,"hearing aid, blue cardigan",,2026-11-09,CASCADIA
+PCE-05,Kai Nakamura,16,M,Astoria,"skateboard, black hoodie",,2026-11-10,CASCADIA
+PCE-06,Fatou Diallo,30,F,Lincoln City,"pregnant, orange headscarf",,2026-11-10,CASCADIA
+PCE-07,Samuel Brooks,62,M,Newport,"insulin dependent, navy windbreaker",,2026-11-10,CASCADIA
+PCE-08,Zoe Martin,12,F,Tillamook,"purple glasses, horse riding boots",,2026-11-11,CASCADIA
+PCE-09,Unidentified Boy PCE-09,unknown,M,Seaside OR,"about 3 years old, blue pyjamas, says his name is Leo",,2026-11-11,CASCADIA

@@ -1,0 +1,17 @@
+# Red Cross Relief Camp - Baton Rouge | legacy registration feed
+# facility: Red Cross Relief Camp - Baton Rouge
+# facility-id: BTR-RCC
+# Evacuees from Louisiana AND from the Houston explosion zone
+# FORMAT: ID|LAST, FIRST|AGE|SEX|LOCATION|DESCRIPTION|DATE|PHOTO|INCIDENT
+RC-0038|NGUYEN, BAO|58|M|New Orleans East|fishing jacket, diabetic|2026-11-11||HURR-DELTA
+RC-0039|OKONKWO, ADA|40|F|Lake Charles|yellow headwrap|2026-11-11||HURR-DELTA
+RC-0040|IVANOVA, NINA|33|F|Metairie|glasses, grey hoodie|2026-11-11||HURR-DELTA
+RC-0041|LEBLANC, PIERRE|72|M|Houma|hearing aid, walking cane|2026-11-12||HURR-DELTA
+RC-0042|RAHMAN, MUHAMMED|10|M|Evacuated from Harrisburg, Houston|red jacket, blue shirt, small scar on left hand, quiet|2026-11-12|photos/rc_0042.png|HCP-EXPL
+RC-0043|THIBODEAUX, EMMA|14|F|Lafayette|braces, softball t-shirt|2026-11-12||HURR-DELTA
+RC-0044|WILLIAMS, ETHAN|17|M|Metairie|basketball shoes, earphones|2026-11-12||HURR-DELTA
+RC-0045|COSTA, BEATRIZ|48|F|Kenner|floral dress, diabetic|2026-11-13||HURR-DELTA
+RC-0046|PARK, JI-HO|9|M|Evacuated from Pasadena TX|glasses, robot t-shirt|2026-11-13||HCP-EXPL
+RC-0047|BROUSSARD, LOUIS|61|M|Houma|oxygen tank, plaid shirt|2026-11-13||
+RC-0048|KHAN, ALI|55|M|New Orleans East|white kurta, glasses|2026-11-13||HURR-DELTA
+RC-0049|SANTOS, ISABEL|29|F|Evacuated from Channelview TX|plant badge, burned forearm|2026-11-13||HCP-EXPL

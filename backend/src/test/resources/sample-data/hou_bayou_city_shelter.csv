@@ -1,0 +1,18 @@
+# facility: Bayou City Convention Center Shelter
+# facility-id: HOU-BCC
+# Hurricane Delta and the Harbor plant explosion happened within 24 hours - intake is mixed
+shelter_id,full_name,age,sex,found_at,description,photo,registered,incident
+BCC-001,Ahmed Rahman,9,M,"Third Ward, Houston","green hoodie, missing front tooth",,2026-11-11,HCP-EXPL
+BCC-002,Sofia Martinez,34,F,"Harrisburg, Houston","blue raincoat, carrying infant",,2026-11-11,HCP-EXPL
+BCC-003,Mateo Martinez,1,M,"Harrisburg, Houston","infant, white onesie",,2026-11-11,HCP-EXPL
+BCC-004,Priya Nair,27,F,"Midtown, Houston","nurse uniform, red backpack",,2026-11-11,HURR-DELTA
+BCC-005,John Smith,45,M,Kemah,"tall, beard, grey coat, tattoo on right arm",,2026-11-11,HURR-DELTA
+BCC-006,Amara Okafor,16,F,"Kashmere Gardens, Houston","school uniform, braids",,2026-11-11,HURR-DELTA
+BCC-007,Daniel Kim,8,M,Pasadena,"dinosaur t-shirt, asthma inhaler",,2026-11-12,HCP-EXPL
+BCC-008,Fatima Hassan,62,F,"Harrisburg, Houston","black hijab, uses walking stick, smoke inhalation",,2026-11-12,HCP-EXPL
+BCC-009,Lucas Brown,13,M,Bellaire,football jersey number 10,,2026-11-12,HURR-DELTA
+BCC-010,Hannah Weber,29,F,Pasadena,"pregnant, yellow scarf",,2026-11-12,HCP-EXPL
+BCC-011,Omar Siddiqui,39,M,Channelview,"plant worker coveralls, burned hand",,2026-11-12,HCP-EXPL
+BCC-012,Mei Lin,35,F,Bellaire,"glasses, searching for son",,2026-11-12,HURR-DELTA
+BCC-013,Tomas Novak,70,M,Kemah,"hearing aid, brown cap",,2026-11-13,HURR-DELTA
+BCC-014,Zara Ali,6,F,"Third Ward, Houston","pink dress, teddy bear",,2026-11-13,
