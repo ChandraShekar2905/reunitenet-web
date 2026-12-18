@@ -1,0 +1,5 @@
+legacy/
+.env
+.env.*
+.DS_Store
+design-reference/
