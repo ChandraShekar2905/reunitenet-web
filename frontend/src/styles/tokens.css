@@ -1,0 +1,57 @@
+/*
+ * Design tokens from design-reference/DESIGN.md, in one place.
+ * Fonts are the public substitutes the design file names: Inter, Source Serif 4, JetBrains Mono.
+ */
+:root {
+  /* colour: ivory paper, oat surfaces, ink text; no brand hue in controls */
+  --color-primary: #141413;
+  --color-on-primary: #faf9f5;
+  --color-charcoal: #30302e;
+  --color-control-dark: #262624;
+  --color-canvas: #faf9f5;
+  --color-surface-card: #f5f4ed;
+  --color-surface-strong: #e8e6dc;
+  --color-surface-dark: #141413;
+  --color-hairline: #dedcd1;
+  --color-hairline-strong: #c2c0b6;
+  --color-hairline-dark: #3d3d3a;
+  --color-ink: #141413;
+  --color-ink-muted: #5e5d59;
+  --color-ink-subtle: #87867f;
+  --color-ink-faint: #b0aea5;
+
+  /* The one allowed exception (CLAUDE.md): small muted status colours, always next to a text label */
+  --status-open: #8a8a84;
+  --status-possible: #b08a3e;
+  --status-confirmed: #4f7a8c;
+  --status-reunited: #5d7f5a;
+  --status-error: #9c4a3c;
+
+  /* type */
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* spacing: 8px base */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+  --space-gutter: 80px;
+  --space-section: 96px;
+
+  --content-width: 1280px;
+  --control-height: 36px;   /* buttons */
+  --pill-height: 28px;      /* pills, tabs, small buttons */
+}

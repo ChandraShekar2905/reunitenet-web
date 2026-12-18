@@ -4,3 +4,4 @@ legacy/
 .DS_Store
 design-reference/
 backend/application-local.properties
+!.env.example

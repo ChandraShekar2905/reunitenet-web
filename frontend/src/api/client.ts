@@ -1,0 +1,52 @@
+// The one way the app talks to the backend.
+
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+
+/** An HTTP error, with the backend's problem-details "detail" as the message. status 0 = server unreachable. */
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+// Set synchronously by AuthProvider (on load, login and logout), so the very first request already has it.
+let token: string | null = null
+let onUnauthorized: () => void = () => {}
+
+export function setApiToken(value: string | null) {
+  token = value
+}
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler
+}
+
+interface Options {
+  method?: 'GET' | 'POST'
+  body?: unknown
+  /** Login must not trigger the global sign-out on 401. */
+  skipAuthHandling?: boolean
+}
+
+export async function api<T>(path: string, { method = 'GET', body, skipAuthHandling = false }: Options = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+
+  let res: Response
+  try {
+    res = await fetch(API_URL + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+  } catch {
+    throw new ApiError(0, 'Cannot reach the ReuniteNet server. Is the backend running?')
+  }
+
+  if (res.status === 401 && !skipAuthHandling) onUnauthorized()
+  if (!res.ok) {
+    const problem = await res.json().catch(() => null) as { detail?: string; title?: string } | null
+    throw new ApiError(res.status, problem?.detail ?? problem?.title ?? `Request failed (${res.status})`)
+  }
+  return (res.status === 204 ? undefined : await res.json()) as T
+}
