@@ -9,6 +9,8 @@ each report, and takes every case through review until the family is reunited.
 shown on the login page. The backend runs on a free tier that sleeps when idle, so the first sign-in can take about
 a minute while it wakes up.
 
+![ReuniteNet sign-in page: the statement on the left, the sign-in card with demo accounts on the right](docs/screenshots/login.png)
+
 **Stack:** Java 21 · Spring Boot 4 · Spring Security (JWT) · Spring Data JPA · Flyway · PostgreSQL 16 ·
 React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker · GitHub Actions
 
