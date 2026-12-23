@@ -29,6 +29,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
 - **Match search with region widening.** Search starts in the region where the person was last seen,
   widens to regions within 900 km, then searches everywhere, stopping as soon as a strong match (score ≥ 0.75)
   appears. Every candidate comes back with a per-strategy score breakdown.
+- **Automatic re-matching.** Importing a facility list searches again for every active case. When someone in the new
+  file is a possible match (score ≥ 0.60), they join the case's candidates and an alert appears on the dashboard.
 - **Case lifecycle.** File a report → possible match → confirm or reject → mark reunited. Volunteers can
   request a coordinator's review; only coordinators can confirm a match or close a case.
 - **Sibling reports.** Add a missing brother or sister from an existing case: the new case copies the reporter,
@@ -49,6 +51,7 @@ and let Spring replace the ones that only existed to wire the desktop app togeth
 | **Adapter** | `importer/CsvShelterAdapter`, `XmlHospitalAdapter`, `LegacyFeedAdapter` | Turns three unrelated facility formats into one `SurvivorRecordSourceAPI`. The legacy adapter wraps `LegacyRedCrossFeed`, an older fixed-format feed. |
 | **Factory Method** | `importer/AbstractRecordSourceFactory` → one factory per format | Creates the right adapter for an uploaded file. Callers never name an adapter class. |
 | **Prototype** | `model/MissingPersonReport.cloneForSibling` | Creates a sibling's report by copying an existing one and replacing only the person's own details. |
+| **Observer** | `importer/DatasetImported` → `service/AutoRematchListener` | `ImportService` publishes an event and the listener re-matches active cases, so importing knows nothing about matching. It runs after the import commits, so a failed re-match never loses imported data. |
 
 **Replaced by Spring:**
 
@@ -91,6 +94,7 @@ Errors come back as RFC 9457 problem-details JSON.
 | `GET` | `/api/reference` | `VIEW_DATA` |
 | `GET` | `/api/facilities` | `VIEW_DATA` |
 | `POST` | `/api/imports` (multipart file) | `IMPORT_DATA` |
+| `GET` | `/api/alerts` | `VIEW_DATA` |
 | `POST` | `/api/reports` | `FILE_REPORT` |
 | `POST` | `/api/matches/search` | `SEARCH_MATCHES` |
 | `GET` | `/api/cases`, `/api/cases/{id}` | `VIEW_DATA` |

@@ -129,6 +129,14 @@ export interface ImportResult {
   duplicatesSkipped: number
 }
 
+/** Raised when an import adds a possible match for an active case. */
+export interface AlertView {
+  id: number
+  at: string
+  caseId: string | null
+  message: string
+}
+
 export interface FacilityView {
   facilityId: string
   name: string
