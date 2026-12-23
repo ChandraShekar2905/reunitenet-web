@@ -1,4 +1,5 @@
 // Display helpers shared by the pages.
+import type { Role } from './api/types'
 
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -15,4 +16,10 @@ const GENDER: Record<string, string> = { MALE: 'Male', FEMALE: 'Female', OTHER: 
 /** The backend sends the Gender enum name (MALE, FEMALE, OTHER, UNKNOWN). */
 export function genderLabel(code: string): string {
   return GENDER[code] ?? 'Unknown'
+}
+
+const ROLE: Record<Role, string> = { ADMIN: 'Administrator', COORDINATOR: 'Coordinator', VOLUNTEER: 'Volunteer' }
+
+export function roleLabel(role: Role | null): string {
+  return role ? ROLE[role] : '—'
 }

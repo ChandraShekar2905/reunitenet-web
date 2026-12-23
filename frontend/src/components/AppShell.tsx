@@ -16,6 +16,7 @@ export function AppShell() {
           <NavLink to="/map" className="pill">Map</NavLink>
           {can(user, 'FILE_REPORT') && <NavLink to="/reports/new" className="pill">File report</NavLink>}
           {can(user, 'IMPORT_DATA') && <NavLink to="/imports" className="pill">Import</NavLink>}
+          {can(user, 'VIEW_AUDIT') && <NavLink to="/audit" className="pill">Audit</NavLink>}
         </nav>
         <div className="nav-account">
           <span className="caption muted"><span className="nav-name">{user?.fullName} · </span>{user?.roleLabel}</span>

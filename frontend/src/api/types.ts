@@ -129,6 +129,21 @@ export interface ImportResult {
   duplicatesSkipped: number
 }
 
+/** One page of the audit trail, newest first; page counts from 0. */
+export interface AuditPageResponse {
+  entries: {
+    id: number
+    at: string
+    username: string
+    role: Role | null
+    caseId: string | null
+    description: string
+  }[]
+  page: number
+  totalPages: number
+  total: number
+}
+
 /** Raised when an import adds a possible match for an active case. */
 export interface AlertView {
   id: number

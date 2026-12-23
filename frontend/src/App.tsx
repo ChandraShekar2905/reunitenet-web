@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { AppShell } from './components/AppShell'
 import { RequireAuth } from './components/RequireAuth'
+import { AuditPage } from './pages/AuditPage'
 import { CaseDetailPage } from './pages/CaseDetailPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ImportPage } from './pages/ImportPage'
@@ -21,6 +22,7 @@ export default function App() {
               <Route path="reports/new" element={<NewReportPage />} />
               <Route path="cases/:caseId" element={<CaseDetailPage />} />
               <Route path="imports" element={<ImportPage />} />
+              <Route path="audit" element={<AuditPage />} />
               <Route path="map" element={<MapPage />} />
             </Route>
           </Route>

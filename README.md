@@ -36,6 +36,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
   each other's change to the same case.
 - **Sibling reports.** Add a missing brother or sister from an existing case: the new case copies the reporter,
   contacts, place and incident, and links back to the original.
+- **Audit trail.** Every import, report, search and decision is recorded with who did it, in which role, and when.
+  Coordinators and administrators can read it.
 - **Facilities map.** Every facility on a Leaflet map with its current survivor count.
 
 ## Design patterns
@@ -53,6 +55,7 @@ and let Spring replace the ones that only existed to wire the desktop app togeth
 | **Factory Method** | `importer/AbstractRecordSourceFactory` → one factory per format | Creates the right adapter for an uploaded file. Callers never name an adapter class. |
 | **Prototype** | `model/MissingPersonReport.cloneForSibling` | Creates a sibling's report by copying an existing one and replacing only the person's own details. |
 | **Observer** | `importer/DatasetImported` → `service/AutoRematchListener` | `ImportService` publishes an event and the listener re-matches active cases, so importing knows nothing about matching. It runs after the import commits, so a failed re-match never loses imported data. |
+| **Observer** | `audit/ActionPerformed` → `audit/AuditListener` | Services publish what a user did and the listener records it. It runs inside the action's own transaction, so an action and its audit entry are saved together or not at all. |
 
 **Replaced by Spring:**
 
@@ -96,6 +99,7 @@ Errors come back as RFC 9457 problem-details JSON.
 | `GET` | `/api/facilities` | `VIEW_DATA` |
 | `POST` | `/api/imports` (multipart file) | `IMPORT_DATA` |
 | `GET` | `/api/alerts` | `VIEW_DATA` |
+| `GET` | `/api/audit?page=0` | `VIEW_AUDIT` |
 | `POST` | `/api/reports` | `FILE_REPORT` |
 | `POST` | `/api/matches/search` | `SEARCH_MATCHES` |
 | `GET` | `/api/cases`, `/api/cases/{id}` | `VIEW_DATA` |
@@ -107,7 +111,7 @@ Errors come back as RFC 9457 problem-details JSON.
 | `GET` | `/actuator/health` | public |
 
 Volunteers have `VIEW_DATA`, `FILE_REPORT`, `SEARCH_MATCHES` and `REQUEST_REVIEW`. Coordinators also
-import data, confirm, reject and mark cases reunited. Administrators have every permission.
+import data, confirm, reject, mark cases reunited and read the audit trail. Administrators have every permission.
 
 ## Run locally
 
@@ -201,5 +205,5 @@ Build command `npm run build`, output directory `dist`, root directory `frontend
 
 ## Roadmap
 
-Planned after v1: undo/redo command journal, PDF/HTML/CSV report export, email and SMS notifications,
-and an audit trail page.
+Planned after v1: undo/redo command journal, PDF/HTML/CSV report export, and email and SMS
+notifications.
