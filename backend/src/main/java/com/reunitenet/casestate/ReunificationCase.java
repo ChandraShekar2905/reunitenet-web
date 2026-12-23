@@ -84,6 +84,12 @@ public class ReunificationCase {
     public void markReunited()                                      { state.markReunited(this); }
     public void requestReview(String recordId, String requestedBy)  { state.requestReview(this, recordId, requestedBy); }
 
+    /** Records in both histories that the sibling's report was cloned from this case. Any status allows it. */
+    public void linkSibling(ReunificationCase sibling) {
+        sibling.log("Sibling of " + caseId + " (" + report.profile().getFullName() + "): report copied from it");
+        log("Sibling report filed: " + sibling.caseId + " (" + sibling.report.profile().getFullName() + ")");
+    }
+
     // ---------------------------------------------------------------- used by the states only
 
     void setState(CaseStateAPI next) {

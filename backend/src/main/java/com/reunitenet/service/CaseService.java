@@ -59,6 +59,23 @@ public class CaseService {
         return c;
     }
 
+    /**
+     * Prototype: opens a case for a missing brother or sister, with a report cloned from an existing case's.
+     * Two cases change in one transaction: the new case and the original's history line are saved together or not at all.
+     */
+    @PreAuthorize("hasAuthority('FILE_REPORT')")
+    public ReunificationCase fileSiblingReport(String originalCaseId, PersonProfile sibling) {
+        ReunificationCase original = get(originalCaseId);
+        long n = store.nextNumber();
+        MissingPersonReport report = original.getReport()
+                .cloneForSibling("RPT-" + n, sibling, originalCaseId, clock.instant());
+        ReunificationCase c = new ReunificationCase("CASE-" + n, report, clock);
+        original.linkSibling(c);
+        store.create(c);
+        store.save(original);
+        return c;
+    }
+
     /** Place-based search for a case; the results become its candidates. Mode defaults to child-priority for minors. */
     @PreAuthorize("hasAuthority('SEARCH_MATCHES')")
     public CaseSearch search(String caseId, SearchMode mode) {

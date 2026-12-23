@@ -32,7 +32,7 @@ public class MissingPersonReportEntity {
     private String reporterPhone;
     private String reporterEmail;
     private String relationship;
-    private String siblingOfCase;                 // sibling reports are post-v1
+    private String siblingOfCase;                 // case this report was cloned from, or null
     private Instant dateReported;
 
     protected MissingPersonReportEntity() { }
@@ -53,6 +53,7 @@ public class MissingPersonReportEntity {
         e.reporterPhone = r.reporterPhone();
         e.reporterEmail = r.reporterEmail();
         e.relationship = r.relationship();
+        e.siblingOfCase = r.siblingOfCaseId();
         e.dateReported = r.reportedAt();
         return e;
     }
@@ -66,6 +67,6 @@ public class MissingPersonReportEntity {
                 .photoPath(photoPath)
                 .build();
         return new MissingPersonReport(reportId, p, reporterName, reporterPhone, reporterEmail, relationship,
-                lastSeenRegion, incidentId, dateReported);
+                lastSeenRegion, incidentId, dateReported, siblingOfCase);
     }
 }

@@ -16,14 +16,16 @@ public record CaseResponse(String caseId, String status, String statusLabel, boo
 
     public record Report(String reportId, String fullName, Integer age, String gender, String lastKnownLocation,
                          String description, String lastSeenRegionId, String incidentId, String reporterName,
-                         String reporterPhone, String reporterEmail, String relationship, Instant reportedAt) { }
+                         String reporterPhone, String reporterEmail, String relationship, Instant reportedAt,
+                         String siblingOfCaseId) { }
 
     static CaseResponse of(ReunificationCase c) {
         MissingPersonReport r = c.getReport();
         PersonProfile p = r.profile();
         Report report = new Report(r.reportId(), p.getFullName(), p.getApproxAge() < 0 ? null : p.getApproxAge(),
                 p.getGender().name(), p.getLastKnownLocation(), p.getPhysicalDescription(), r.lastSeenRegionId(),
-                r.incidentId(), r.reporterName(), r.reporterPhone(), r.reporterEmail(), r.relationship(), r.reportedAt());
+                r.incidentId(), r.reporterName(), r.reporterPhone(), r.reporterEmail(), r.relationship(), r.reportedAt(),
+                r.siblingOfCaseId());
         return new CaseResponse(c.getCaseId(), c.getStatus().name(), c.getStatus().getLabel(), c.isActive(),
                 r.isPriority(), report, c.getCandidates().stream().map(CandidateView::of).toList(),
                 c.getConfirmedMatch() == null ? null : c.getConfirmedMatch().recordId(),
