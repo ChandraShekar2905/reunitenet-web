@@ -163,3 +163,9 @@ a { color: inherit; }
 .demo-accounts { display: grid; gap: var(--space-sm); padding-top: var(--space-md); }
 .demo-account { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-sm); }
 .demo-account .creds { display: flex; gap: var(--space-xs); flex-wrap: wrap; align-items: baseline; }
+
+/* ---------------------------------------------------------------- login: statement left, sign-in card right */
+.login-hero { display: grid; grid-template-columns: minmax(0, 1fr) 416px; gap: var(--space-xxl); align-items: start;
+  padding-top: var(--space-xxl); }
+.login-card { display: grid; gap: var(--space-md); }
+@media (max-width: 1023px) { .login-hero { grid-template-columns: minmax(0, 1fr); } .login-card { max-width: 416px; } }

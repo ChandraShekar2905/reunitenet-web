@@ -67,14 +67,14 @@ export function LoginPage() {
   return (
     <div className="page">
       <header className="container nav-bar"><Wordmark /></header>
-      <main className="page-main container" style={{ display: 'grid', gap: 'var(--space-xxl)', paddingTop: 'var(--space-xxl)' }}>
-        <h1 className="statement" style={{ maxWidth: 900 }}>
+      <main className="page-main container login-hero">
+        <h1 className="statement">
           <span className="lead">Every family, found faster. </span>
           <span className="rest">ReuniteNet combines shelter, hospital and relief-camp lists into one registry and
             matches missing-person reports against it, even through misspellings and estimated ages.</span>
         </h1>
 
-        <form className="card" onSubmit={submit} style={{ maxWidth: 416, display: 'grid', gap: 'var(--space-md)' }}>
+        <form className="card login-card" onSubmit={submit}>
           <h2 className="heading-sm">Sign in</h2>
           <div className="pill-row" role="tablist" aria-label="Sign in as">
             {ROLES.map(r => (
