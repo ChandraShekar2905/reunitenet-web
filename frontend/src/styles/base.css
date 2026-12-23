@@ -1,4 +1,4 @@
-/* Base styles and shared components, No shadows anywhere. */
+/* Base styles and shared components. No shadows anywhere. */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/jetbrains-mono";
@@ -156,3 +156,10 @@ a { color: inherit; }
 .legend { display: flex; gap: var(--space-md); flex-wrap: wrap; }
 .legend-item { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 13px; }
 .legend-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+
+/* ---------------------------------------------------------------- demo accounts on the login page */
+.code-chip { font: 400 13px/20px var(--font-mono); background: var(--color-surface-strong); color: var(--color-charcoal);
+  border-radius: var(--radius-xs); padding: 3px 4px; }
+.demo-accounts { display: grid; gap: var(--space-sm); padding-top: var(--space-md); }
+.demo-account { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-sm); }
+.demo-account .creds { display: flex; gap: var(--space-xs); flex-wrap: wrap; align-items: baseline; }

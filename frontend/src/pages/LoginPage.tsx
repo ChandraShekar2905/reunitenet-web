@@ -13,6 +13,17 @@ const ROLES: { role: Role; label: string }[] = [
 ]
 
 /**
+ * Public demo accounts, shown only when their password is set at build time (VITE_DEMO_*_PASSWORD).
+ * The passwords live in the hosting environment, never in the code. Admin is deliberately never listed.
+ */
+const DEMO_ACCOUNTS = [
+  { role: 'COORDINATOR' as Role, label: 'Coordinator', username: 'coordinator',
+    password: import.meta.env.VITE_DEMO_COORDINATOR_PASSWORD as string | undefined },
+  { role: 'VOLUNTEER' as Role, label: 'Volunteer', username: 'volunteer',
+    password: import.meta.env.VITE_DEMO_VOLUNTEER_PASSWORD as string | undefined },
+].filter((a): a is typeof a & { password: string } => !!a.password)
+
+/**
  * Sign-in with the legacy role tabs: an account can only sign in through its own role's tab,
  * and a wrong tab is answered exactly like a wrong password.
  */
@@ -44,6 +55,14 @@ export function LoginPage() {
   }
 
   const roleLabel = ROLES.find(r => r.role === role)?.label
+
+  /** Fills the form (role tab included, since an account only signs in through its own tab). */
+  function fillDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setRole(account.role)
+    setUsername(account.username)
+    setPassword(account.password)
+    setError(null)
+  }
 
   return (
     <div className="page">
@@ -80,6 +99,24 @@ export function LoginPage() {
             {busy ? 'Signing in…' : `Sign in as ${roleLabel}`}
           </button>
           <p className="caption muted">Accounts lock after 5 wrong passwords.</p>
+
+          {DEMO_ACCOUNTS.length > 0 && (
+            <section className="demo-accounts rule-top" aria-label="Demo accounts">
+              <p className="label-mono muted">Try the demo</p>
+              {DEMO_ACCOUNTS.map(a => (
+                <div key={a.role} className="demo-account">
+                  <div>
+                    <p className="title-sm">{a.label}</p>
+                    <p className="creds caption">
+                      <code className="code-chip">{a.username}</code>
+                      <code className="code-chip">{a.password}</code>
+                    </p>
+                  </div>
+                  <button type="button" className="btn btn-small" onClick={() => fillDemo(a)}>Use</button>
+                </div>
+              ))}
+            </section>
+          )}
         </form>
       </main>
       <Footer />

@@ -178,6 +178,8 @@ Use `/actuator/health` as the host's health check.
 | Variable | Purpose |
 |---|---|
 | `VITE_API_URL` | The backend's public URL, e.g. `https://reunitenet-api.example.app`. Read at **build** time, so redeploy the frontend after changing it. |
+| `VITE_DEMO_COORDINATOR_PASSWORD` | Optional. Shows the `coordinator` account in a "Try the demo" box on the login page. Must match the backend's demo password. Public once set. |
+| `VITE_DEMO_VOLUNTEER_PASSWORD` | Optional. Same, for the `volunteer` account. The admin account is never shown. |
 
 Build command `npm run build`, output directory `dist`, root directory `frontend`.
 
