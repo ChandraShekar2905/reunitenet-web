@@ -63,6 +63,7 @@ export interface ReportView {
   reporterEmail: string | null
   relationship: string | null
   reportedAt: string
+  siblingOfCaseId: string | null
 }
 
 export interface CaseResponse {
@@ -103,6 +104,13 @@ export interface FileReportRequest {
   reporterPhone?: string
   reporterEmail?: string
   relationship?: string
+}
+
+export interface SiblingReportRequest {
+  fullName: string
+  age?: number
+  gender?: string
+  description?: string
 }
 
 export interface ReferenceData {

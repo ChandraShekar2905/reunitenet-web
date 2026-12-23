@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { CandidateView, CaseResponse, ReferenceData, SearchMode, SearchResponse } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
+import { AddSiblingForm } from '../components/AddSiblingForm'
 import { StatusMarker } from '../components/StatusMarker'
 import { formatDateTime, genderLabel, plural } from '../format'
 
@@ -13,11 +14,20 @@ const MODES: { mode: SearchMode; label: string }[] = [
 ]
 
 /**
- * One case: the report, the region-widening search, candidates with their score breakdown,
- * and the lifecycle actions the case's current state and the user's role allow.
+ * Going from one case to another (a sibling) keeps this route, so React would keep the old case's state.
+ * The key makes each case a fresh component: no leftover search results or open form.
  */
 export function CaseDetailPage() {
   const { caseId = '' } = useParams()
+  return <CaseDetail key={caseId} caseId={caseId} />
+}
+
+/**
+ * One case: the report, the region-widening search, candidates with their score breakdown,
+ * and the lifecycle actions the case's current state and the user's role allow.
+ */
+function CaseDetail({ caseId }: { caseId: string }) {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [c, setCase] = useState<CaseResponse | null>(null)
   const [reference, setReference] = useState<ReferenceData | null>(null)
@@ -25,6 +35,7 @@ export function CaseDetailPage() {
   const [mode, setMode] = useState<SearchMode | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [addingSibling, setAddingSibling] = useState(false)
 
   useEffect(() => {
     api<CaseResponse>(`/api/cases/${caseId}`)
@@ -85,6 +96,9 @@ export function CaseDetailPage() {
           <span className="label-mono">{c.caseId}</span>
           <StatusMarker status={c.status} label={c.statusLabel} />
           {c.priority && <span className="tag">Priority</span>}
+          {r.siblingOfCaseId && (
+            <Link to={`/cases/${r.siblingOfCaseId}`} className="body-sm">Sibling of {r.siblingOfCaseId}</Link>
+          )}
         </div>
       </div>
 
@@ -173,7 +187,17 @@ export function CaseDetailPage() {
               {r.reporterEmail && <><dt>Email</dt><dd>{r.reporterEmail}</dd></>}
               <dt>Filed</dt><dd>{formatDateTime(r.reportedAt)}</dd>
             </dl>
+            {can(user, 'FILE_REPORT') && !addingSibling && (
+              <div className="row">
+                <button type="button" className="btn btn-small" onClick={() => setAddingSibling(true)}>Add sibling</button>
+              </div>
+            )}
           </div>
+          {addingSibling && (
+            <AddSiblingForm original={c} regionName={regionName} incidentName={incidentName}
+                            onFiled={sibling => navigate(`/cases/${sibling.caseId}`)}
+                            onCancel={() => setAddingSibling(false)} />
+          )}
           <div className="stack">
             <h2 className="title-sm">History</h2>
             <ol className="timeline">

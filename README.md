@@ -31,6 +31,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
   appears. Every candidate comes back with a per-strategy score breakdown.
 - **Case lifecycle.** File a report → possible match → confirm or reject → mark reunited. Volunteers can
   request a coordinator's review; only coordinators can confirm a match or close a case.
+- **Sibling reports.** Add a missing brother or sister from an existing case: the new case copies the reporter,
+  contacts, place and incident, and links back to the original.
 - **Facilities map.** Every facility on a Leaflet map with its current survivor count.
 
 ## Design patterns
@@ -46,6 +48,7 @@ and let Spring replace the ones that only existed to wire the desktop app togeth
 | **State** | `casestate/CaseStateAPI` → `OpenState`, `PossibleMatchState`, `ConfirmedState`, `ReunitedState` | Each case status decides which actions are legal. An illegal transition throws `InvalidTransitionException`, which the API returns as `409 Conflict`. |
 | **Adapter** | `importer/CsvShelterAdapter`, `XmlHospitalAdapter`, `LegacyFeedAdapter` | Turns three unrelated facility formats into one `SurvivorRecordSourceAPI`. The legacy adapter wraps `LegacyRedCrossFeed`, an older fixed-format feed. |
 | **Factory Method** | `importer/AbstractRecordSourceFactory` → one factory per format | Creates the right adapter for an uploaded file. Callers never name an adapter class. |
+| **Prototype** | `model/MissingPersonReport.cloneForSibling` | Creates a sibling's report by copying an existing one and replacing only the person's own details. |
 
 **Replaced by Spring:**
 
@@ -91,6 +94,7 @@ Errors come back as RFC 9457 problem-details JSON.
 | `POST` | `/api/reports` | `FILE_REPORT` |
 | `POST` | `/api/matches/search` | `SEARCH_MATCHES` |
 | `GET` | `/api/cases`, `/api/cases/{id}` | `VIEW_DATA` |
+| `POST` | `/api/cases/{id}/siblings` | `FILE_REPORT` |
 | `POST` | `/api/cases/{id}/review-request` | `REQUEST_REVIEW` |
 | `POST` | `/api/cases/{id}/confirm` | `CONFIRM_MATCH` |
 | `POST` | `/api/cases/{id}/reject` | `REJECT_MATCH` |
@@ -193,4 +197,4 @@ Build command `npm run build`, output directory `dist`, root directory `frontend
 ## Roadmap
 
 Planned after v1: undo/redo command journal, PDF/HTML/CSV report export, email and SMS notifications,
-an audit trail page, and sibling reports (Prototype).
+and an audit trail page.
