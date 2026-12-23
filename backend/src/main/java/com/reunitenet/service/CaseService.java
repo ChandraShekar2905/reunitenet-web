@@ -1,5 +1,6 @@
 package com.reunitenet.service;
 
+import com.reunitenet.audit.ActionPerformed;
 import com.reunitenet.casestate.ReunificationCase;
 import com.reunitenet.matching.RegionWideningSearch;
 import com.reunitenet.matching.SearchMode;
@@ -10,6 +11,7 @@ import com.reunitenet.persistence.CaseStore;
 import com.reunitenet.persistence.IncidentRepository;
 import com.reunitenet.persistence.RegionRepository;
 import com.reunitenet.persistence.RegistryReader;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +22,8 @@ import java.util.function.Consumer;
 
 /**
  * The case use cases (the web version of the legacy ReunificationFacade's case methods).
- * Each method is one transaction: load the case, let its State decide, save it.
+ * Each method is one transaction: load the case, let its State decide, save it, and publish what was done
+ * (the audit trail listens).
  */
 @Service
 @Transactional
@@ -31,15 +34,18 @@ public class CaseService {
     private final RegionRepository regions;
     private final IncidentRepository incidents;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public CaseService(CaseStore store, RegistryReader registry, RegionWideningSearch search,
-                       RegionRepository regions, IncidentRepository incidents, Clock clock) {
+                       RegionRepository regions, IncidentRepository incidents, Clock clock,
+                       ApplicationEventPublisher events) {
         this.store = store;
         this.registry = registry;
         this.search = search;
         this.regions = regions;
         this.incidents = incidents;
         this.clock = clock;
+        this.events = events;
     }
 
     /** Files a family's report and opens its case (status Open). */
@@ -56,6 +62,7 @@ public class CaseService {
                 reporterEmail, relationship, lastSeenRegionId, incidentId, clock.instant());
         ReunificationCase c = new ReunificationCase("CASE-" + n, report, clock);
         store.create(c);
+        done(c, "File report for " + profile.getFullName() + " (" + c.getCaseId() + ")");
         return c;
     }
 
@@ -73,6 +80,7 @@ public class CaseService {
         original.linkSibling(c);
         store.create(c);
         store.save(original);
+        done(c, "File sibling report for " + sibling.getFullName() + " (" + c.getCaseId() + ", sibling of " + originalCaseId + ")");
         return c;
     }
 
@@ -84,27 +92,28 @@ public class CaseService {
         SearchOutcome outcome = search.search(c.getReport(), m, registry.regions(), registry.survivors());
         c.onMatchFound(outcome.results());                  // State: may refuse (e.g. a confirmed case)
         store.save(c);
+        done(c, m.getLabel() + " for " + caseId);
         return new CaseSearch(outcome, c);
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_MATCH')")
     public ReunificationCase confirm(String caseId, String recordId) {
-        return change(caseId, c -> c.confirmMatch(recordId));
+        return change(caseId, c -> c.confirmMatch(recordId), "Confirm match " + recordId + " for " + caseId);
     }
 
     @PreAuthorize("hasAuthority('REJECT_MATCH')")
     public ReunificationCase reject(String caseId) {
-        return change(caseId, ReunificationCase::rejectMatch);
+        return change(caseId, ReunificationCase::rejectMatch, "Reject candidates for " + caseId);
     }
 
     @PreAuthorize("hasAuthority('REQUEST_REVIEW')")
     public ReunificationCase requestReview(String caseId, String recordId, String requestedBy) {
-        return change(caseId, c -> c.requestReview(recordId, requestedBy));
+        return change(caseId, c -> c.requestReview(recordId, requestedBy), "Request review of " + recordId + " for " + caseId);
     }
 
     @PreAuthorize("hasAuthority('MARK_REUNITED')")
     public ReunificationCase markReunited(String caseId) {
-        return change(caseId, ReunificationCase::markReunited);
+        return change(caseId, ReunificationCase::markReunited, "Mark " + caseId + " reunited");
     }
 
     @PreAuthorize("hasAuthority('VIEW_DATA')")
@@ -119,10 +128,15 @@ public class CaseService {
         return store.findAll();
     }
 
-    private ReunificationCase change(String caseId, Consumer<ReunificationCase> action) {
+    private ReunificationCase change(String caseId, Consumer<ReunificationCase> action, String description) {
         ReunificationCase c = get(caseId);
         action.accept(c);                                   // the State validates and transitions, or throws
         store.save(c);
+        done(c, description);
         return c;
+    }
+
+    private void done(ReunificationCase c, String description) {
+        events.publishEvent(new ActionPerformed(c.getCaseId(), description));
     }
 }

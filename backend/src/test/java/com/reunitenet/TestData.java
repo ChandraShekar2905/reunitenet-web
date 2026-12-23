@@ -57,7 +57,7 @@ public final class TestData {
     /** For tests that really commit: empties what they filled, so other tests sharing the database start clean. */
     public static void deleteCasesAndSurvivors(JdbcTemplate jdbc) {
         jdbc.execute("TRUNCATE notification, review_request, match_result, reunification_case, missing_person_report, "
-                + "survivor_record, deletion_request, dataset");
+                + "survivor_record, deletion_request, dataset, audit_entry");
     }
 
     /** The nine legacy facility exports, copied to src/test/resources/sample-data. */

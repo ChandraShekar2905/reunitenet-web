@@ -1,5 +1,6 @@
 package com.reunitenet.importer;
 
+import com.reunitenet.audit.ActionPerformed;
 import com.reunitenet.model.SurvivorRecord;
 import com.reunitenet.persistence.DatasetEntity;
 import com.reunitenet.persistence.DatasetRepository;
@@ -73,6 +74,7 @@ public class ImportService {
                 facilityId, added.size(), importedBy, clock.instant()));
         survivors.saveAll(added.stream()
                 .map(r -> SurvivorRecordEntity.from(r, facilityByRecord.get(r.recordId()), datasetId)).toList());
+        events.publishEvent(new ActionPerformed(null, "Import " + fileName + " (" + added.size() + " people)"));
         events.publishEvent(new DatasetImported(datasetId, fileName,                // Observer: whoever listens reacts
                 added.stream().map(SurvivorRecord::recordId).collect(Collectors.toUnmodifiableSet())));
         return new ImportResult(datasetId, fileName, factory.getFormat(), source.getSourceName(), facilityId,
