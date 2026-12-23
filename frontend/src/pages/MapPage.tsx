@@ -95,21 +95,23 @@ export function MapPage() {
       {facilities && (
         <section>
           <div className="section-head"><h2 className="heading-sm">Facilities</h2></div>
-          <table className="table">
-            <thead><tr><th>Facility</th><th>Type</th><th>Location</th><th>Region</th><th>Survivors</th><th>Capacity</th></tr></thead>
-            <tbody>
-              {[...facilities].sort((a, b) => b.survivors - a.survivors).map(f => (
-                <tr key={f.facilityId}>
-                  <td className="body-sm">{f.name}</td>
-                  <td><span className="legend-item" style={{ '--dot': typeOf(f).color } as React.CSSProperties}>{typeOf(f).label}</span></td>
-                  <td className="body-sm">{f.city}, {f.state}</td>
-                  <td className="body-sm">{f.regionName}</td>
-                  <td className="num">{f.survivors}</td>
-                  <td className="num">{f.capacity ?? '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="table">
+              <thead><tr><th>Facility</th><th>Type</th><th>Location</th><th>Region</th><th>Survivors</th><th>Capacity</th></tr></thead>
+              <tbody>
+                {[...facilities].sort((a, b) => b.survivors - a.survivors).map(f => (
+                  <tr key={f.facilityId}>
+                    <td className="body-sm">{f.name}</td>
+                    <td><span className="legend-item" style={{ '--dot': typeOf(f).color } as React.CSSProperties}>{typeOf(f).label}</span></td>
+                    <td className="body-sm">{f.city}, {f.state}</td>
+                    <td className="body-sm">{f.regionName}</td>
+                    <td className="num">{f.survivors}</td>
+                    <td className="num">{f.capacity ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </div>

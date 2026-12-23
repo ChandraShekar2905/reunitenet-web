@@ -223,18 +223,20 @@ function SearchSteps({ search }: { search: SearchResponse }) {
         <strong>{search.modeLabel}</strong> found {plural(search.candidates.length, 'candidate')} in {search.scopeLabel}
         {search.widened ? ', after widening the search.' : '.'}
       </p>
-      <table className="table">
-        <thead><tr><th>Scope</th><th>Candidates</th><th>Best</th></tr></thead>
-        <tbody>
-          {search.steps.map(s => (
-            <tr key={s.scope}>
-              <td className="body-sm">{s.scope}</td>
-              <td className="num">{s.candidates}</td>
-              <td className="num">{s.candidates ? `${Math.round(s.bestScore * 100)}%` : '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="table">
+          <thead><tr><th>Scope</th><th>Candidates</th><th>Best</th></tr></thead>
+          <tbody>
+            {search.steps.map(s => (
+              <tr key={s.scope}>
+                <td className="body-sm">{s.scope}</td>
+                <td className="num">{s.candidates}</td>
+                <td className="num">{s.candidates ? `${Math.round(s.bestScore * 100)}%` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

@@ -48,28 +48,30 @@ export function DashboardPage() {
           <p className="empty lead-serif muted">No cases yet. A case opens when someone files a missing-person report.</p>
         )}
         {cases && cases.length > 0 && (
-          <table className="table">
-            <thead>
-              <tr><th>Case</th><th>Missing person</th><th>Status</th><th>Candidates</th><th>Best score</th><th>Review</th></tr>
-            </thead>
-            <tbody>
-              {cases.map(c => (
-                <tr key={c.caseId} className="clickable" onClick={() => navigate(`/cases/${c.caseId}`)}>
-                  <td className="num">{c.caseId}</td>
-                  <td>
-                    <div className="row" style={{ gap: 'var(--space-xs)' }}>
-                      <Link to={`/cases/${c.caseId}`} style={{ textDecoration: 'none' }}>{c.fullName}</Link>
-                      {c.priority && <span className="tag">Priority</span>}
-                    </div>
-                  </td>
-                  <td><StatusMarker status={c.status} label={c.statusLabel} /></td>
-                  <td className="num">{c.candidates}</td>
-                  <td className="num">{c.bestScorePercent === null ? '—' : `${c.bestScorePercent}%`}</td>
-                  <td className="caption">{c.awaitingReview ? 'Requested' : ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr><th>Case</th><th>Missing person</th><th>Status</th><th>Candidates</th><th>Best score</th><th>Review</th></tr>
+              </thead>
+              <tbody>
+                {cases.map(c => (
+                  <tr key={c.caseId} className="clickable" onClick={() => navigate(`/cases/${c.caseId}`)}>
+                    <td className="num">{c.caseId}</td>
+                    <td>
+                      <div className="row" style={{ gap: 'var(--space-xs)' }}>
+                        <Link to={`/cases/${c.caseId}`} style={{ textDecoration: 'none' }}>{c.fullName}</Link>
+                        {c.priority && <span className="tag">Priority</span>}
+                      </div>
+                    </td>
+                    <td><StatusMarker status={c.status} label={c.statusLabel} /></td>
+                    <td className="num">{c.candidates}</td>
+                    <td className="num">{c.bestScorePercent === null ? '—' : `${c.bestScorePercent}%`}</td>
+                    <td className="caption">{c.awaitingReview ? 'Requested' : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

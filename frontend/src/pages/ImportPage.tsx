@@ -54,21 +54,23 @@ export function ImportPage() {
       {results.length > 0 && (
         <section>
           <div className="section-head"><h2 className="heading-sm">This session</h2></div>
-          <table className="table">
-            <thead><tr><th>File</th><th>Format</th><th>Facility</th><th>Added</th><th>Duplicates</th><th>Dataset</th></tr></thead>
-            <tbody>
-              {results.map((r, i) => (
-                <tr key={i}>
-                  <td className="body-sm">{r.fileName}</td>
-                  <td className="caption">{FORMAT_LABEL[r.format]}</td>
-                  <td className="body-sm">{r.sourceName}</td>
-                  <td className="num">{r.recordsAdded} / {r.recordsRead}</td>
-                  <td className="num">{r.duplicatesSkipped}</td>
-                  <td className="num">{r.datasetId ?? 'nothing new'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="table">
+              <thead><tr><th>File</th><th>Format</th><th>Facility</th><th>Added</th><th>Duplicates</th><th>Dataset</th></tr></thead>
+              <tbody>
+                {results.map((r, i) => (
+                  <tr key={i}>
+                    <td className="body-sm">{r.fileName}</td>
+                    <td className="caption">{FORMAT_LABEL[r.format]}</td>
+                    <td className="body-sm">{r.sourceName}</td>
+                    <td className="num">{r.recordsAdded} / {r.recordsRead}</td>
+                    <td className="num">{r.duplicatesSkipped}</td>
+                    <td className="num">{r.datasetId ?? 'nothing new'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="caption muted" style={{ marginTop: 'var(--space-sm)' }}>
             {plural(results.reduce((n, r) => n + r.recordsAdded, 0), 'survivor')} added.
           </p>
