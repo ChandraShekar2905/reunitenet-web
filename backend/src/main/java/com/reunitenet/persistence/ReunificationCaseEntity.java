@@ -14,6 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -40,6 +41,10 @@ public class ReunificationCaseEntity {
     private int priority;                        // 1 = children, elderly, medical needs; 0 = normal
     private String confirmedRecordId;
     private Double confirmedScore;
+
+    /** Optimistic locking: Hibernate adds "WHERE version = ?" to each update and fails if someone saved first. */
+    @Version
+    private long version;
 
     @JdbcTypeCode(SqlTypes.JSON)
     private List<CaseEvent> history = new ArrayList<>();

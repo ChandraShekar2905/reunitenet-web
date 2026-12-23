@@ -6,6 +6,7 @@ import com.reunitenet.importer.UnknownFacilityException;
 import com.reunitenet.importer.UnsupportedFormatException;
 import com.reunitenet.service.CaseNotFoundException;
 import com.reunitenet.service.UnknownReferenceException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.AuthenticationException;
@@ -44,5 +45,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidTransitionException.class)
     ProblemDetail invalidTransition(InvalidTransitionException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    /** Two people changed the same case at once: the first one saved, this one must look again. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail changedMeanwhile(OptimisticLockingFailureException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "This case was just changed by someone else. Reload the page and try again.");
     }
 }

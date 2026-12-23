@@ -32,7 +32,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
 - **Automatic re-matching.** Importing a facility list searches again for every active case. When someone in the new
   file is a possible match (score ≥ 0.60), they join the case's candidates and an alert appears on the dashboard.
 - **Case lifecycle.** File a report → possible match → confirm or reject → mark reunited. Volunteers can
-  request a coordinator's review; only coordinators can confirm a match or close a case.
+  request a coordinator's review; only coordinators can confirm a match or close a case. Optimistic locking stops two people from overwriting
+  each other's change to the same case.
 - **Sibling reports.** Add a missing brother or sister from an existing case: the new case copies the reporter,
   contacts, place and incident, and links back to the original.
 - **Facilities map.** Every facility on a Leaflet map with its current survivor count.

@@ -5,7 +5,8 @@ import com.reunitenet.casestate.ReviewRequest;
 import com.reunitenet.model.MatchResult;
 import com.reunitenet.model.SurvivorRecord;
 import jakarta.persistence.EntityManager;
-import org.springframework.stereotype.Component;
+import jakarta.persistence.LockModeType;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -18,7 +19,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Saves and loads ReunificationCase objects (report, case row, candidates, review request). */
-@Component
+@Repository                       // a @Component that also turns JPA exceptions into Spring's (DataAccessException)
 @Transactional
 public class CaseStore {
     private final ReunificationCaseRepository cases;
@@ -48,10 +49,15 @@ public class CaseStore {
         em.persist(new ReunificationCaseEntity(c, MissingPersonReportEntity.from(c.getReport())));
     }
 
-    /** Writes the case's current state over the saved one. */
+    /**
+     * Writes the case's current state over the saved one, or throws OptimisticLockingFailureException if someone
+     * else saved it since it was loaded. The version is checked first, before any candidate row is written:
+     * otherwise two searches adding the same candidates would fail on a duplicate key instead.
+     */
     public void save(ReunificationCase c) {
         ReunificationCaseEntity e = cases.findById(c.getCaseId())
                 .orElseThrow(() -> new IllegalArgumentException("Case " + c.getCaseId() + " was never created"));
+        em.lock(e, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
         e.apply(c);                              // a managed entity: changes are written at commit, no save() needed
         ReviewRequest r = c.getReviewRequest();
         if (r != null) reviews.save(ReviewRequestEntity.from(c.getCaseId(), r));
