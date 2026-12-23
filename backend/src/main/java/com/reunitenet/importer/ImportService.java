@@ -9,6 +9,7 @@ import com.reunitenet.persistence.IncidentEntity;
 import com.reunitenet.persistence.IncidentRepository;
 import com.reunitenet.persistence.SurvivorRecordEntity;
 import com.reunitenet.persistence.SurvivorRecordRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Imports one facility file: pick the adapter, read the records, link facilities, skip duplicates, save. */
 @Service
@@ -32,15 +34,18 @@ public class ImportService {
     private final DatasetRepository datasets;
     private final SurvivorRecordRepository survivors;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public ImportService(RecordSourceCatalog sources, FacilityRepository facilities, IncidentRepository incidents,
-                         DatasetRepository datasets, SurvivorRecordRepository survivors, Clock clock) {
+                         DatasetRepository datasets, SurvivorRecordRepository survivors, Clock clock,
+                         ApplicationEventPublisher events) {
         this.sources = sources;
         this.facilities = facilities;
         this.incidents = incidents;
         this.datasets = datasets;
         this.survivors = survivors;
         this.clock = clock;
+        this.events = events;
     }
 
     /** One transaction: either the whole file is stored, or nothing is. */
@@ -68,6 +73,8 @@ public class ImportService {
                 facilityId, added.size(), importedBy, clock.instant()));
         survivors.saveAll(added.stream()
                 .map(r -> SurvivorRecordEntity.from(r, facilityByRecord.get(r.recordId()), datasetId)).toList());
+        events.publishEvent(new DatasetImported(datasetId, fileName,                // Observer: whoever listens reacts
+                added.stream().map(SurvivorRecord::recordId).collect(Collectors.toUnmodifiableSet())));
         return new ImportResult(datasetId, fileName, factory.getFormat(), source.getSourceName(), facilityId,
                 records.size(), added.size(), records.size() - added.size());
     }

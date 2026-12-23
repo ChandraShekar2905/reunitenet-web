@@ -6,6 +6,7 @@ import com.reunitenet.model.MissingPersonReport;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -77,6 +78,18 @@ public class ReunificationCase {
         state.onMatchFound(this);                    // validates and transitions
         this.candidates = new ArrayList<>(results);
         log("Search returned " + results.size() + " candidate(s); best " + results.get(0).scorePercent() + "%");
+    }
+
+    /**
+     * Adds newly registered people to the candidates, best first. Unlike a search, this keeps the current
+     * candidates, so a match waiting for review is never dropped. The reason goes into the history.
+     */
+    public void addCandidates(List<MatchResult> fresh, String reason) {
+        if (fresh.isEmpty()) return;
+        state.onMatchFound(this);                    // validates and transitions
+        candidates.addAll(fresh);
+        candidates.sort(Comparator.comparingDouble(MatchResult::totalScore).reversed());
+        log(reason);
     }
 
     public void confirmMatch(String recordId)                       { state.confirmMatch(this, recordId); }

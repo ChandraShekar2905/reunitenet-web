@@ -5,6 +5,7 @@ import com.reunitenet.model.MissingPersonReport;
 import com.reunitenet.model.PersonProfile;
 import com.reunitenet.model.SurvivorRecord;
 import com.reunitenet.security.Role;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.io.IOException;
@@ -51,6 +52,12 @@ public final class TestData {
     public static RequestPostProcessor as(Role role) {
         String username = role.name().toLowerCase(Locale.ROOT);
         return jwt().jwt(j -> j.subject(username).claim("role", role.name())).authorities(role.authorities());
+    }
+
+    /** For tests that really commit: empties what they filled, so other tests sharing the database start clean. */
+    public static void deleteCasesAndSurvivors(JdbcTemplate jdbc) {
+        jdbc.execute("TRUNCATE notification, review_request, match_result, reunification_case, missing_person_report, "
+                + "survivor_record, deletion_request, dataset");
     }
 
     /** The nine legacy facility exports, copied to src/test/resources/sample-data. */

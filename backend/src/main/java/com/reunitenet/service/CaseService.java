@@ -80,7 +80,7 @@ public class CaseService {
     @PreAuthorize("hasAuthority('SEARCH_MATCHES')")
     public CaseSearch search(String caseId, SearchMode mode) {
         ReunificationCase c = get(caseId);
-        SearchMode m = mode != null ? mode : (c.getReport().isChild() ? SearchMode.CHILD_PRIORITY : SearchMode.STANDARD);
+        SearchMode m = mode != null ? mode : SearchMode.defaultFor(c.getReport());
         SearchOutcome outcome = search.search(c.getReport(), m, registry.regions(), registry.survivors());
         c.onMatchFound(outcome.results());                  // State: may refuse (e.g. a confirmed case)
         store.save(c);

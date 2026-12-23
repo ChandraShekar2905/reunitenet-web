@@ -49,6 +49,19 @@ class CaseStateTest {
     }
 
     @Test
+    void newCandidatesJoinTheListBestFirst() {
+        ReunificationCase c = newCase();
+        c.onMatchFound(List.of(match("S1")));
+        c.requestReview("S1", "volunteer");
+        MatchResult better = new MatchResult(match("S2").survivor(), 0.9, Map.of());
+        c.addCandidates(List.of(better), "Auto re-match");
+        assertEquals(List.of("S2", "S1"), c.getCandidates().stream().map(MatchResult::recordId).toList());
+        assertEquals("S1", c.getReviewRequest().recordId());
+        c.confirmMatch("S1");
+        assertThrows(InvalidTransitionException.class, () -> c.addCandidates(List.of(better), "too late"));
+    }
+
+    @Test
     void rejectReturnsToOpen() {
         ReunificationCase c = newCase();
         c.onMatchFound(List.of(match("S1")));
