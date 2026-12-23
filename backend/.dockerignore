@@ -1,0 +1,9 @@
+# Keep the build context small, and keep local secrets out of it entirely.
+target/
+application-local.properties
+*.env
+.env*
+.idea/
+.vscode/
+*.iml
+.DS_Store
