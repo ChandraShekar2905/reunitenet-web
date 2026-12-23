@@ -1,0 +1,187 @@
+# ReuniteNet
+
+A disaster-relief family reunification system. After a disaster, shelters, hospitals and relief camps
+each keep their own list of the people they have taken in, in their own file formats. Families file
+missing-person reports. ReuniteNet imports those facility lists, searches them for likely matches to
+each report, and takes every case through review until the family is reunited.
+
+**Stack:** Java 21 · Spring Boot 4 · Spring Security (JWT) · Spring Data JPA · Flyway · PostgreSQL 16 ·
+React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker · GitHub Actions
+
+> **Origin.** ReuniteNet began as a four-person group project for CSYE 7374 (Design Patterns):
+> a Java 17 Swing desktop app on SQLite with 75 JUnit tests. This repository is my port of
+> it to a hosted web app: a Spring Boot REST API, a React frontend and Postgres. In the original I built the
+> matching engine, region-widening search, the case lifecycle, review requests and their tests, so the
+> port is centered on those.
+
+## Features
+
+- **Role-based login.** Three roles (Administrator, Coordinator, Volunteer), each granting a fixed set
+  of permissions. Stateless JWT authentication; every service method is guarded with `@PreAuthorize`.
+- **Facility imports.** Upload a shelter CSV, a hospital XML or a legacy relief-camp TXT feed. Each format
+  has its own adapter, and all three produce the same survivor records.
+- **Match search with region widening.** Search starts in the region where the person was last seen,
+  widens to regions within 900 km, then searches everywhere, stopping as soon as a strong match (score ≥ 0.75)
+  appears. Every candidate comes back with a per-strategy score breakdown.
+- **Case lifecycle.** File a report → possible match → confirm or reject → mark reunited. Volunteers can
+  request a coordinator's review; only coordinators can confirm a match or close a case.
+- **Facilities map.** Every facility on a Leaflet map with its current survivor count.
+
+## Design patterns
+
+The original app was built to exercise GoF patterns. In the port I kept the ones that still do real work,
+and let Spring replace the ones that only existed to wire the desktop app together.
+
+| Pattern | Where | What it does |
+|---|---|---|
+| **Strategy** | `matching/MatchingStrategyAPI` + `PhoneticNameStrategy`, `AgeRangeStrategy`, `LocationStrategy`, `DescriptionKeywordStrategy`, `IncidentStrategy` | Each strategy scores one aspect of a candidate from 0 to 1 (name by Soundex, age within a tolerance, …). |
+| **Composite** | `matching/WeightedCompositeStrategy` | A weighted group of strategies that is itself a strategy, so a whole scoring recipe is used like a single strategy. Also produces the score breakdown. |
+| **Template Method** | `matching/AbstractMatchingPipeline` → `StandardSearchPipeline`, `ChildPrioritySearchPipeline` | Fixed search algorithm (filter → build strategy → score → rank) with steps the subclasses fill in. The child pipeline weights physical description more heavily and widens the age tolerance. |
+| **State** | `casestate/CaseStateAPI` → `OpenState`, `PossibleMatchState`, `ConfirmedState`, `ReunitedState` | Each case status decides which actions are legal. An illegal transition throws `InvalidTransitionException`, which the API returns as `409 Conflict`. |
+| **Adapter** | `importer/CsvShelterAdapter`, `XmlHospitalAdapter`, `LegacyFeedAdapter` | Turns three unrelated facility formats into one `SurvivorRecordSourceAPI`. The legacy adapter wraps `LegacyRedCrossFeed`, an older fixed-format feed. |
+| **Factory Method** | `importer/AbstractRecordSourceFactory` → one factory per format | Creates the right adapter for an uploaded file. Callers never name an adapter class. |
+
+**Replaced by Spring:**
+
+| In the Swing app | In this port |
+|---|---|
+| Hand-written Abstract Factory as the composition root | Spring's dependency-injection container (`@Service`, `@Component`, constructor injection) |
+| Singleton registry | Spring beans, which are singletons by default |
+| Protection Proxy around the service layer | Spring Security filter chain + `@PreAuthorize` method security |
+| `ReunificationFacade` | `@Service` classes such as `CaseService` and `ImportService` |
+| SQLite DAOs | JPA entities and repositories, schema managed by Flyway |
+
+Two pipelines are registered as beans, and `RegionWideningSearch` gets them through constructor
+injection as a `List<AbstractMatchingPipeline>`. Adding a third search mode means adding one class, with no
+changes to existing code.
+
+## Project layout
+
+```
+backend/                       Spring Boot API (package com.reunitenet)
+  src/main/java/.../matching   Strategy, Composite, Template Method, region widening
+  src/main/java/.../casestate  State pattern for the case lifecycle
+  src/main/java/.../importer   Adapters + Factory Method for facility files
+  src/main/java/.../security   JWT, roles and permissions, demo accounts
+  src/main/java/.../web        REST controllers and request/response records
+  src/main/resources/db/migration   Flyway migrations (schema + reference data)
+frontend/                      React + TypeScript + Vite
+docker-compose.yml             Local Postgres 16
+.github/workflows/ci.yml       CI: backend tests, frontend build + lint, Docker image build
+```
+
+## API
+
+All endpoints are under `/api` and, except login, need an `Authorization: Bearer <token>` header.
+Errors come back as RFC 9457 problem-details JSON.
+
+| Method | Path | Permission |
+|---|---|---|
+| `POST` | `/api/auth/login` | public |
+| `GET` | `/api/auth/me` | signed in |
+| `GET` | `/api/reference` | `VIEW_DATA` |
+| `GET` | `/api/facilities` | `VIEW_DATA` |
+| `POST` | `/api/imports` (multipart file) | `IMPORT_DATA` |
+| `POST` | `/api/reports` | `FILE_REPORT` |
+| `POST` | `/api/matches/search` | `SEARCH_MATCHES` |
+| `GET` | `/api/cases`, `/api/cases/{id}` | `VIEW_DATA` |
+| `POST` | `/api/cases/{id}/review-request` | `REQUEST_REVIEW` |
+| `POST` | `/api/cases/{id}/confirm` | `CONFIRM_MATCH` |
+| `POST` | `/api/cases/{id}/reject` | `REJECT_MATCH` |
+| `POST` | `/api/cases/{id}/reunite` | `MARK_REUNITED` |
+| `GET` | `/actuator/health` | public |
+
+Volunteers have `VIEW_DATA`, `FILE_REPORT`, `SEARCH_MATCHES` and `REQUEST_REVIEW`. Coordinators also
+import data, confirm, reject and mark cases reunited. Administrators have every permission.
+
+## Run locally
+
+Requirements: Java 21, Node 20+, Docker.
+
+**1. Database.** Starts Postgres 16 on host port **5433** (so it doesn't clash with a local Postgres on 5432):
+
+```bash
+docker compose up -d
+```
+
+Flyway creates the schema and the reference data (regions, facilities, incidents) when the backend
+starts.
+
+**2. Backend** on http://localhost:8080. The app refuses to start without a JWT secret. Put local settings
+in `backend/application-local.properties` (gitignored; never commit it):
+
+```properties
+reunitenet.security.jwt-secret=<at least 32 random characters, e.g. from: openssl rand -hex 32>
+# Optional: demo accounts are created only for the passwords you set
+reunitenet.security.demo.admin-password=...
+reunitenet.security.demo.coordinator-password=...
+reunitenet.security.demo.volunteer-password=...
+```
+
+```bash
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+The demo usernames are `admin`, `coordinator` and `volunteer`.
+
+**3. Frontend** on http://localhost:5173:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**Sample data.** Fictional facility files in all three formats are in
+`backend/src/test/resources/sample-data/`. Sign in as a coordinator and upload them on the Import page.
+
+## Tests
+
+```bash
+cd backend && ./mvnw verify          # JUnit 5 + Spring Boot Test; Testcontainers starts a real Postgres
+cd frontend && npm run build && npm run lint
+```
+
+The backend tests cover the matching strategies and pipelines, region widening, every case-state
+transition, all three import formats, every endpoint, and the authorization rules. They need Docker
+running. CI runs the same commands on every push and pull request.
+
+## Deploy
+
+The backend ships as a Docker image (`backend/Dockerfile`: a Maven build stage, then a slim Java 21 runtime
+running as a non-root user). The database is hosted Postgres, and the frontend is a static Vite build.
+
+```bash
+docker build -t reunitenet-backend backend
+```
+
+### Backend environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DB_URL` | yes | JDBC URL, e.g. `jdbc:postgresql://<host>/<db>?sslmode=require` |
+| `DB_USERNAME` | yes | Database user |
+| `DB_PASSWORD` | yes | Database password |
+| `REUNITENET_SECURITY_JWT_SECRET` | yes | Signs login tokens; at least 32 random characters. Changing it signs everyone out. |
+| `REUNITENET_CORS_ALLOWED_ORIGINS` | yes | The frontend's public URL, e.g. `https://reunitenet.example.app` (comma-separate several). Default: `http://localhost:5173`. |
+| `REUNITENET_SECURITY_DEMO_ADMIN_PASSWORD` | no | Creates the `admin` demo account |
+| `REUNITENET_SECURITY_DEMO_COORDINATOR_PASSWORD` | no | Creates the `coordinator` demo account |
+| `REUNITENET_SECURITY_DEMO_VOLUNTEER_PASSWORD` | no | Creates the `volunteer` demo account |
+| `PORT` | no | Port to listen on. Render and Railway set it automatically. Default: `8080`. |
+
+Flyway runs the migrations automatically on startup, so a new empty database needs no manual setup.
+Use `/actuator/health` as the host's health check.
+
+### Frontend environment variables
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_URL` | The backend's public URL, e.g. `https://reunitenet-api.example.app`. Read at **build** time, so redeploy the frontend after changing it. |
+
+Build command `npm run build`, output directory `dist`, root directory `frontend`.
+
+## Roadmap
+
+Planned after v1: undo/redo command journal, PDF/HTML/CSV report export, email and SMS notifications,
+an audit trail page, and sibling reports (Prototype).
