@@ -1,6 +1,6 @@
 /*
- * Design tokens from design-reference/DESIGN.md, in one place.
- * Fonts are the public substitutes the design file names: Inter, Source Serif 4, JetBrains Mono.
+ * Design tokens for the whole app, in one place: ivory canvas, hairline rules, no brand colour in controls.
+ * Fonts: Inter (sans), Source Serif 4 (serif), JetBrains Mono (mono).
  */
 :root {
   /* colour: ivory paper, oat surfaces, ink text; no brand hue in controls */
@@ -20,7 +20,7 @@
   --color-ink-subtle: #87867f;
   --color-ink-faint: #b0aea5;
 
-  /* The one allowed exception (CLAUDE.md): small muted status colours, always next to a text label */
+  /* The one exception to "no colour": small muted status colours, always next to a text label */
   --status-open: #8a8a84;
   --status-possible: #b08a3e;
   --status-confirmed: #4f7a8c;
@@ -56,7 +56,7 @@
   --pill-height: 28px;      /* pills, tabs, small buttons */
 }
 
-/* Map pins by facility type: muted, and always named in the legend and popups (CLAUDE.md exception) */
+/* Map pins by facility type: muted, and always named in the legend and popups (the colour exception) */
 :root {
   --pin-shelter: #4f7a8c;
   --pin-hospital: #9c4a3c;

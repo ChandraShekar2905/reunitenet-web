@@ -1,4 +1,4 @@
-/* Base styles and shared components, following design-reference/DESIGN.md. No shadows anywhere. */
+/* Base styles and shared components, No shadows anywhere. */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/jetbrains-mono";
@@ -111,7 +111,7 @@ a { color: inherit; }
 .table tr.clickable:hover td { background: var(--color-surface-card); }
 .table .num { font-family: var(--font-mono); font-size: 13px; }
 
-/* ---------------------------------------------------------------- status markers: dot + label (CLAUDE.md exception) */
+/* ---------------------------------------------------------------- status markers: dot + label (the colour exception) */
 .status { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 13px; white-space: nowrap; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--status-open)); }
 .status-OPEN { --dot: var(--status-open); }
