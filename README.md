@@ -5,7 +5,7 @@ each keep their own list of the people they have taken in, in their own file for
 missing-person reports. ReuniteNet imports those facility lists, searches them for likely matches to
 each report, and takes every case through review until the family is reunited.
 
-**Live demo: [reunitenet-web.vercel.app](https://reunitenet-web.vercel.app)**. Sign in with one of the demo accounts
+**Live demo: [reunitenet.com](https://reunitenet.com)**. Sign in with one of the demo accounts
 shown on the login page. The backend runs on a free tier that sleeps when idle, so the first sign-in can take about
 a minute while it wakes up.
 

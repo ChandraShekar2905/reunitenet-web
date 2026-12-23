@@ -32,9 +32,9 @@ public class DemoUserSeeder implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         SecurityProperties.Demo demo = props.demo();
-        seed("admin", "Avery Admin", "admin@reunitenet.org", Role.ADMIN, demo.adminPassword());
-        seed("coordinator", "Jordan Rivera", "coordinator@reunitenet.org", Role.COORDINATOR, demo.coordinatorPassword());
-        seed("volunteer", "Sam Patel", "volunteer@reunitenet.org", Role.VOLUNTEER, demo.volunteerPassword());
+        seed("admin", "Avery Admin", "admin@reunitenet.com", Role.ADMIN, demo.adminPassword());
+        seed("coordinator", "Jordan Rivera", "coordinator@reunitenet.com", Role.COORDINATOR, demo.coordinatorPassword());
+        seed("volunteer", "Sam Patel", "volunteer@reunitenet.com", Role.VOLUNTEER, demo.volunteerPassword());
     }
 
     private void seed(String username, String fullName, String email, Role role, String password) {
