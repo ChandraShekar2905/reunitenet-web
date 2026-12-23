@@ -5,6 +5,10 @@ each keep their own list of the people they have taken in, in their own file for
 missing-person reports. ReuniteNet imports those facility lists, searches them for likely matches to
 each report, and takes every case through review until the family is reunited.
 
+**Live demo: [reunitenet-web.vercel.app](https://reunitenet-web.vercel.app)**. Sign in with one of the demo accounts
+shown on the login page. The backend runs on a free tier that sleeps when idle, so the first sign-in can take about
+a minute while it wakes up.
+
 **Stack:** Java 21 · Spring Boot 4 · Spring Security (JWT) · Spring Data JPA · Flyway · PostgreSQL 16 ·
 React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker · GitHub Actions
 
