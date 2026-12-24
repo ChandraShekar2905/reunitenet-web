@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError, api } from '../api/client'
-import type { CandidateView, CaseResponse, ReferenceData, SearchMode, SearchResponse } from '../api/types'
+import type { CandidateView, CaseResponse, ReferenceData, ReportView, SearchMode, SearchResponse, UserView } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { AddSiblingForm } from '../components/AddSiblingForm'
+import { CaseProgress } from '../components/CaseProgress'
 import { DownloadButtons } from '../components/DownloadButtons'
 import { FamilyEmails } from '../components/FamilyEmails'
+import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
 import { StatusMarker } from '../components/StatusMarker'
 import { formatDateTime, genderLabel, plural } from '../format'
@@ -31,6 +33,8 @@ export function CaseDetailPage() {
  */
 function CaseDetail({ caseId }: { caseId: string }) {
   const navigate = useNavigate()
+  const list = (useLocation().state as { list?: string } | null)?.list      // the list's filters, when we came from it
+  const backLink = <Link to={list ? `/?${list}` : '/'} className="back-link">← All cases</Link>
   const { user } = useAuth()
   const [c, setCase] = useState<CaseResponse | null>(null)
   const [reference, setReference] = useState<ReferenceData | null>(null)
@@ -64,7 +68,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
   if (!c) {
     return (
       <div className="container page-body">
-        <Link to="/" className="back-link">← All cases</Link>
+        {backLink}
         {error ? <p className="notice notice-error" role="alert">{error}</p> : <p className="muted">Loading…</p>}
       </div>
     )
@@ -85,25 +89,26 @@ function CaseDetail({ caseId }: { caseId: string }) {
 
   return (
     <div className="container page-body">
-      <div className="stack">
-        <Link to="/" className="back-link">← All cases</Link>
-        <h1 className="statement" style={{ maxWidth: 960 }}>
-          <span className="lead">{r.fullName}. </span>
-          <span className="rest">
-            {[r.age !== null ? `About ${r.age}` : null, genderLabel(r.gender) !== 'Unknown' ? genderLabel(r.gender).toLowerCase() : null]
-              .filter(Boolean).join(', ') || 'Age unknown'}
-            {r.lastKnownLocation ? `, last seen near ${r.lastKnownLocation}.` : '.'}
-          </span>
-        </h1>
-        <div className="row">
+      <PageHeader back={backLink}
+                  title={<>{r.fullName} <StatusMarker status={c.status} label={c.statusLabel} />{c.priority && <span className="tag">Priority</span>}</>}
+                  actions={
+                    <>
+                      {can(user, 'EXPORT_REPORTS') && <DownloadButtons path={`/api/cases/${caseId}/export`} label="Download" />}
+                      {c.status === 'CONFIRMED' && can(user, 'MARK_REUNITED') && (
+                        <button type="button" className="btn btn-primary" disabled={busy} onClick={post('reunite')}>Mark reunited</button>
+                      )}
+                    </>
+                  }>
+        <p className="page-lead">{describe(r)}</p>
+        <p className="row caption muted">
           <span className="label-mono">{c.caseId}</span>
-          <StatusMarker status={c.status} label={c.statusLabel} />
-          {c.priority && <span className="tag">Priority</span>}
-          {r.siblingOfCaseId && (
-            <Link to={`/cases/${r.siblingOfCaseId}`} className="body-sm">Sibling of {r.siblingOfCaseId}</Link>
-          )}
-        </div>
-        {can(user, 'EXPORT_REPORTS') && <DownloadButtons path={`/api/cases/${caseId}/export`} label="Download summary" />}
+          {r.siblingOfCaseId && <Link to={`/cases/${r.siblingOfCaseId}`}>Sibling of {r.siblingOfCaseId}</Link>}
+        </p>
+      </PageHeader>
+
+      <div className="stack">
+        <CaseProgress status={c.status} />
+        <p className="body-sm muted">{nextStep(c, user)}</p>
       </div>
 
       {error && <p className="notice notice-error" role="alert">{error}</p>}
@@ -116,14 +121,9 @@ function CaseDetail({ caseId }: { caseId: string }) {
               <h2 className="heading-sm">Candidates</h2>
               <span className="label-mono muted">{plural(c.candidates.length, 'match', 'matches')}</span>
             </div>
-            <div className="row">
-              {possible && can(user, 'REJECT_MATCH') && (
-                <button type="button" className="btn btn-small" disabled={busy} onClick={post('reject')}>Reject all</button>
-              )}
-              {c.status === 'CONFIRMED' && can(user, 'MARK_REUNITED') && (
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={post('reunite')}>Mark reunited</button>
-              )}
-            </div>
+            {possible && can(user, 'REJECT_MATCH') && (
+              <button type="button" className="btn btn-small" disabled={busy} onClick={post('reject')}>Reject all</button>
+            )}
           </div>
 
           {canSearch && (
@@ -168,7 +168,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
         </section>
 
         {/* ------------------------------------------------ report and history */}
-        <aside className="stack">
+        <aside className="stack case-side">
           {c.reviewRequest && (
             <p className="notice">
               Review requested by <strong>{c.reviewRequest.requestedBy}</strong> for {c.reviewRequest.recordId} ({Math.round(c.reviewRequest.score * 100)}%)
@@ -213,6 +213,28 @@ function CaseDetail({ caseId }: { caseId: string }) {
       </div>
     </div>
   )
+}
+
+/** "About 70, female, last seen near Kashmere Gardens." */
+function describe(r: ReportView): string {
+  const gender = genderLabel(r.gender)
+  const who = [r.age !== null ? `About ${r.age}` : 'Age unknown', gender !== 'Unknown' ? gender.toLowerCase() : null]
+  return who.filter(Boolean).join(', ') + (r.lastKnownLocation ? `, last seen near ${r.lastKnownLocation}.` : '.')
+}
+
+/** What should happen to this case now, in the words of what this user is allowed to do. */
+function nextStep(c: CaseResponse, user: UserView | null): string {
+  switch (c.status) {
+    case 'OPEN': return 'Next: run a match search against the registered survivors.'
+    case 'POSSIBLE_MATCH':
+      if (can(user, 'CONFIRM_MATCH')) return 'Next: compare the candidates, then confirm the right one or reject them all.'
+      return c.reviewRequest ? 'Next: a coordinator decides on the requested review.'
+        : 'Next: request a review of the most likely candidate.'
+    case 'CONFIRMED':
+      return can(user, 'MARK_REUNITED') ? 'Next: mark the case reunited once the family is together.'
+        : 'Next: a coordinator marks the case reunited once the family is together.'
+    case 'REUNITED': return 'This case is complete.'
+  }
 }
 
 /** Where the last search looked: one line per widening step. */

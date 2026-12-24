@@ -57,7 +57,7 @@ a { color: inherit; }
 .btn-quiet:hover:not(:disabled) { background: var(--color-surface-strong); border-color: transparent; color: var(--color-ink); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn-wide { width: 100%; }
-@media (prefers-reduced-motion: reduce) { .btn, .segment span, .nav-link { transition: none; } .btn:active:not(:disabled) { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .segment span, .nav-link, .stat { transition: none; } .btn:active:not(:disabled) { transform: none; } }
 
 /* ---------------------------------------------------------------- segmented control: one choice of a few, 36px */
 .segmented { display: inline-flex; padding: 3px; gap: 2px; height: var(--control-height); max-width: 100%;
@@ -136,6 +136,41 @@ a { color: inherit; }
 .back-link:hover { color: var(--color-ink); }
 .empty { padding: var(--space-xl) 0; }
 
+/* ---------------------------------------------------------------- page header: compact title, serif line, actions right */
+.page-head { display: grid; gap: var(--space-sm); }
+.page-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md) var(--space-xl); flex-wrap: wrap; }
+.page-head-text { display: grid; gap: var(--space-xs); min-width: 0; }
+.page-head-text h1 { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); overflow-wrap: anywhere; }
+.page-head-text h1 .status, .page-head-text h1 .tag { font-weight: 400; }
+.page-head-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); }
+.page-lead { font: 400 17px/25.5px var(--font-serif); color: var(--color-ink-muted); max-width: 720px; }
+
+/* ---------------------------------------------------------------- counts on the dashboard, which are also filters */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.stat { display: grid; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); text-align: left; cursor: pointer;
+  background: var(--color-surface-card); border: 1px solid transparent; border-radius: var(--radius-lg);
+  transition: background-color 120ms, border-color 120ms; }
+.stat:hover { border-color: var(--color-hairline-strong); }
+.stat[aria-pressed="true"] { background: var(--color-surface-strong); border-color: var(--color-charcoal); }
+.stat-number { font: 500 26px/31px var(--font-mono); }
+.stat-label { font-size: 13px; }
+.filters { display: flex; gap: var(--space-xs); }
+.filters .input { font-size: 15px; }
+.filters input { width: 240px; }
+@media (max-width: 767px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+  .stat { padding: var(--space-sm) var(--space-md); }
+  .filters { width: 100%; }
+  .filters .input { flex: 1 1 0; min-width: 0; font-size: 16px; }   /* under 16px, iPhones zoom in on focus */
+  .filters input.input { flex-grow: 1.5; }
+}
+
+/* ---------------------------------------------------------------- case progress: four steps on a line */
+.progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
+.progress li { padding-top: var(--space-xs); border-top: 3px solid var(--color-surface-strong); font-size: 13px; line-height: 18px; color: var(--color-ink-muted); }
+.progress li.reached { border-top-color: var(--color-charcoal); }
+.progress li[aria-current="step"] { color: var(--color-ink); font-weight: 600; }
+
 /* ---------------------------------------------------------------- tables: mono uppercase headers, hairline rows */
 .table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .table th { font: 400 13px/20px var(--font-mono); letter-spacing: 0.13px; text-transform: uppercase; color: var(--color-ink-muted);
@@ -145,6 +180,24 @@ a { color: inherit; }
 .table tr.clickable:hover td { background: var(--color-surface-card); }
 .table-scroll { overflow-x: auto; }   /* on phones a wide table scrolls inside its own box */
 .table .num { font-family: var(--font-mono); font-size: 13px; }
+
+.table .right { text-align: right; }
+.case-table td:nth-child(5), .case-table th:nth-child(5) { padding-right: var(--space-xxl); }
+.case-table .case-id { white-space: nowrap; }
+.case-table a { text-decoration: none; font-weight: 500; }
+/* On phones each case is two lines: name and status, then number, candidates and best score */
+@media (max-width: 767px) {
+  .case-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .case-table, .case-table tbody { display: block; }
+  .case-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xxs) var(--space-md);
+    padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-hairline); }
+  .case-table tr td, .case-table tr td:nth-child(5) { padding: 0; border: 0; }
+  .case-table .case-name { order: -2; flex: 1 1 calc(100% - 136px); }   /* with the status, exactly one full line */
+  .case-table .case-status { order: -1; flex: 0 0 120px; text-align: right; }
+  .case-table td[data-label], .case-table .case-id { color: var(--color-ink-muted); }
+  .case-table td[data-label]::before { content: attr(data-label) " "; font-family: var(--font-sans); }
+  .case-table .case-review:empty { display: none; }
+}
 
 /* ---------------------------------------------------------------- status markers: dot + label (the colour exception) */
 .status { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 13px; white-space: nowrap; }
@@ -180,6 +233,8 @@ a { color: inherit; }
 .bar > span { display: block; height: 100%; background: var(--color-charcoal); }
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
 .timeline li { display: grid; gap: 2px; padding-left: var(--space-md); border-left: 1px solid var(--color-hairline-strong); }
+
+.case-side { gap: var(--space-xl); }
 
 /* ---------------------------------------------------------------- emails to the family */
 .timeline summary { cursor: pointer; }

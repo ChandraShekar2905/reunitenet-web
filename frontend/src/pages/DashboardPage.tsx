@@ -1,18 +1,30 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { AlertView, CaseSummary } from '../api/types'
-import { useAuth } from '../auth/authContext'
 import { AlertList } from '../components/AlertList'
+import { PageHeader } from '../components/PageHeader'
 import { StatusMarker } from '../components/StatusMarker'
 import { plural } from '../format'
 
 const ALERTS_SHOWN = 5
 
-/** New matches found by imports, then every case, newest last, with its status and best candidate score. */
+/** The ways to narrow the list. "Waiting for review" is not a status of its own: it is part of Possible Match. */
+const FILTERS: { key: string; label: string; dot?: string; counted?: boolean; test: (c: CaseSummary) => boolean }[] = [
+  { key: 'open', label: 'Open', dot: 'OPEN', counted: true, test: c => c.status === 'OPEN' },
+  { key: 'possible', label: 'Possible Match', dot: 'POSSIBLE_MATCH', counted: true, test: c => c.status === 'POSSIBLE_MATCH' },
+  { key: 'review', label: 'Waiting for review', counted: true, test: c => c.awaitingReview },
+  { key: 'confirmed', label: 'Confirmed', dot: 'CONFIRMED', test: c => c.status === 'CONFIRMED' },
+  { key: 'reunited', label: 'Reunited', dot: 'REUNITED', counted: true, test: c => c.status === 'REUNITED' },
+]
+
+/** Counts, new matches found by imports, then the cases, narrowed by status and by name or case number. */
 export function DashboardPage() {
-  const { user } = useAuth()
   const navigate = useNavigate()
+  // The filters live in the address (?status=open&q=maria), so refresh, Back and shared links keep them.
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const filter = FILTERS.find(f => f.key === params.get('status'))
   const [cases, setCases] = useState<CaseSummary[] | null>(null)
   const [alerts, setAlerts] = useState<AlertView[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -24,22 +36,39 @@ export function DashboardPage() {
     api<AlertView[]>('/api/alerts').then(setAlerts).catch(() => {})      // the case list still works without them
   }, [])
 
-  const firstName = user?.fullName.split(' ')[0]
-  const active = cases?.filter(c => c.status === 'OPEN' || c.status === 'POSSIBLE_MATCH').length ?? 0
+  /** Changing the status can be undone with Back; typing only replaces the address, or Back would undo letter by letter. */
+  const setParam = (key: 'q' | 'status', value: string) => setParams(prev => {
+    const next = new URLSearchParams(prev)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    return next
+  }, { replace: key === 'q' })
+
   // An alert matters until someone decides: confirming or rejecting moves the case out of Possible Match.
   const undecided = new Set(cases?.filter(c => c.status === 'POSSIBLE_MATCH').map(c => c.caseId))
   const pending = alerts.filter(a => a.caseId !== null && undecided.has(a.caseId))
-  const awaiting = cases?.filter(c => c.awaitingReview).length ?? 0
+
+  const wanted = query.trim().toLowerCase()
+  const shown = cases?.filter(c => (!filter || filter.test(c))
+    && (c.fullName.toLowerCase().includes(wanted) || c.caseId.toLowerCase().includes(wanted))) ?? []
+  const narrowed = !!filter || wanted !== ''
+  const fromList = { list: params.toString() }      // lets the case page's back link return to this same view
 
   return (
     <div className="container page-body">
-      <h1 className="statement" style={{ maxWidth: 900 }}>
-        <span className="lead">Welcome back, {firstName}. </span>
-        <span className="rest">
-          {cases === null ? 'Loading your cases.'
-            : `${plural(active, 'case')} still need${active === 1 ? 's' : ''} a match, and ${plural(awaiting, 'match', 'matches')} ${awaiting === 1 ? 'is' : 'are'} waiting for review.`}
-        </span>
-      </h1>
+      <PageHeader title="Cases">
+        <p className="page-lead">Every missing-person report, from filing to reunion.</p>
+      </PageHeader>
+
+      <div className="stats" role="group" aria-label="Filter cases by count">
+        {FILTERS.filter(f => f.counted).map(f => (
+          <button key={f.key} type="button" className="stat" aria-pressed={filter === f}
+                  onClick={() => setParam('status', filter === f ? '' : f.key)}>
+            <span className="stat-number">{cases ? cases.filter(f.test).length : '–'}</span>
+            <span className={f.dot ? `status status-${f.dot}` : 'stat-label'}>{f.label}</span>
+          </button>
+        ))}
+      </div>
 
       {pending.length > 0 && (
         <section>
@@ -58,40 +87,58 @@ export function DashboardPage() {
       <section>
         <div className="section-head">
           <div className="row">
-            <h2 className="heading-sm">Cases</h2>
-            {cases && <span className="label-mono muted">{plural(cases.length, 'case')}</span>}
+            <h2 className="heading-sm">{filter ? filter.label : 'All cases'}</h2>
+            {cases && (
+              <span className="label-mono muted" role="status">
+                {narrowed ? `${shown.length} of ${plural(cases.length, 'case')}` : plural(cases.length, 'case')}
+              </span>
+            )}
+          </div>
+          <div className="filters">
+            <input type="search" className="input" aria-label="Search by name or case ID" placeholder="Name or case ID"
+                   value={query} onChange={e => setParam('q', e.target.value)} />
+            <select className="input" aria-label="Status" value={filter?.key ?? ''} onChange={e => setParam('status', e.target.value)}>
+              <option value="">All statuses</option>
+              {FILTERS.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
+            </select>
           </div>
         </div>
 
         {error && <p className="notice notice-error" role="alert" style={{ marginTop: 'var(--space-md)' }}>{error}</p>}
+        {!cases && !error && <p className="empty muted">Loading cases…</p>}
         {cases?.length === 0 && (
           <p className="empty lead-serif muted">No cases yet. A case opens when someone files a missing-person report.</p>
         )}
-        {cases && cases.length > 0 && (
-          <div className="table-scroll">
-            <table className="table">
-              <thead>
-                <tr><th>Case</th><th>Missing person</th><th>Status</th><th>Candidates</th><th>Best score</th><th>Review</th></tr>
-              </thead>
-              <tbody>
-                {cases.map(c => (
-                  <tr key={c.caseId} className="clickable" onClick={() => navigate(`/cases/${c.caseId}`)}>
-                    <td className="num">{c.caseId}</td>
-                    <td>
-                      <div className="row" style={{ gap: 'var(--space-xs)' }}>
-                        <Link to={`/cases/${c.caseId}`} style={{ textDecoration: 'none' }}>{c.fullName}</Link>
-                        {c.priority && <span className="tag">Priority</span>}
-                      </div>
-                    </td>
-                    <td><StatusMarker status={c.status} label={c.statusLabel} /></td>
-                    <td className="num">{c.candidates}</td>
-                    <td className="num">{c.bestScorePercent === null ? '—' : `${c.bestScorePercent}%`}</td>
-                    <td className="caption">{c.awaitingReview ? 'Requested' : ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {cases && cases.length > 0 && shown.length === 0 && (
+          <div className="empty stack">
+            <p className="lead-serif muted">No cases match these filters.</p>
+            <div><button type="button" className="btn btn-small" onClick={() => setParams({})}>Clear filters</button></div>
           </div>
+        )}
+        {shown.length > 0 && (
+          <table className="table case-table">
+            <thead>
+              <tr><th>Case</th><th>Missing person</th><th>Status</th><th className="right">Candidates</th><th className="right">Best score</th><th>Review</th></tr>
+            </thead>
+            <tbody>
+              {shown.map(c => (
+                <tr key={c.caseId} className="clickable" onClick={() => navigate(`/cases/${c.caseId}`, { state: fromList })}>
+                  <td className="num case-id">{c.caseId}</td>
+                  <td className="case-name">
+                    <div className="row" style={{ gap: 'var(--space-xs)' }}>
+                      {/* The row is clickable too; without stopPropagation one click would open the case twice */}
+                      <Link to={`/cases/${c.caseId}`} state={fromList} onClick={e => e.stopPropagation()}>{c.fullName}</Link>
+                      {c.priority && <span className="tag">Priority</span>}
+                    </div>
+                  </td>
+                  <td className="case-status"><StatusMarker status={c.status} label={c.statusLabel} /></td>
+                  <td className="num right" data-label="Candidates">{c.candidates}</td>
+                  <td className="num right" data-label="Best">{c.bestScorePercent === null ? '—' : `${c.bestScorePercent}%`}</td>
+                  <td className="caption case-review">{c.awaitingReview ? 'Requested' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </section>
     </div>

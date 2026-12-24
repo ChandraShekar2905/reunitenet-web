@@ -13,7 +13,9 @@ import { NewReportPage } from './pages/NewReportPage'
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      {/* The case search box shows what the address says. By default the router applies address changes as low-priority
+          updates, which can drop letters while typing fast, so apply them at once. */}
+      <BrowserRouter useTransitions={false}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>
