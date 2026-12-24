@@ -1,12 +1,14 @@
 package com.reunitenet.service;
 
 import com.reunitenet.audit.ActionPerformed;
+import com.reunitenet.casestate.CaseStatus;
 import com.reunitenet.casestate.ReunificationCase;
 import com.reunitenet.matching.RegionWideningSearch;
 import com.reunitenet.matching.SearchMode;
 import com.reunitenet.matching.SearchOutcome;
 import com.reunitenet.model.MissingPersonReport;
 import com.reunitenet.model.PersonProfile;
+import com.reunitenet.notification.CaseStatusChanged;
 import com.reunitenet.persistence.CaseStore;
 import com.reunitenet.persistence.IncidentRepository;
 import com.reunitenet.persistence.RegionRepository;
@@ -23,7 +25,7 @@ import java.util.function.Consumer;
 /**
  * The case use cases (the web version of the legacy ReunificationFacade's case methods).
  * Each method is one transaction: load the case, let its State decide, save it, and publish what was done
- * (the audit trail listens).
+ * (the audit trail and the e-mails to families listen).
  */
 @Service
 @Transactional
@@ -130,9 +132,12 @@ public class CaseService {
 
     private ReunificationCase change(String caseId, Consumer<ReunificationCase> action, String description) {
         ReunificationCase c = get(caseId);
+        CaseStatus before = c.getStatus();
         action.accept(c);                                   // the State validates and transitions, or throws
         store.save(c);
         done(c, description);
+        if (c.getStatus() != before)
+            events.publishEvent(new CaseStatusChanged(caseId, c.getStatus(), c.getReport()));
         return c;
     }
 
