@@ -111,6 +111,7 @@ Errors come back as RFC 9457 problem-details JSON.
 | `GET` | `/api/alerts` | `VIEW_DATA` |
 | `GET` | `/api/audit?page=0` | `VIEW_AUDIT` |
 | `GET` | `/api/audit/export?format=PDF` (or `HTML`, `CSV`) | `VIEW_AUDIT` + `EXPORT_REPORTS` |
+| `GET` | `/api/statistics/export?format=PDF` (or `HTML`, `CSV`) | `EXPORT_REPORTS` |
 | `POST` | `/api/reports` | `FILE_REPORT` |
 | `POST` | `/api/matches/search` | `SEARCH_MATCHES` |
 | `GET` | `/api/cases`, `/api/cases/{id}` | `VIEW_DATA` |

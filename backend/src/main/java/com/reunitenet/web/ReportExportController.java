@@ -28,6 +28,11 @@ public class ReportExportController {
         return download(exports.auditTrail(format));
     }
 
+    @GetMapping("/api/statistics/export")
+    public ResponseEntity<byte[]> operationStatistics(@RequestParam ReportFormat format) {
+        return download(exports.operationStatistics(format));
+    }
+
     /** "attachment" tells the browser to save the file under this name instead of showing it. */
     private static ResponseEntity<byte[]> download(ReportFile f) {
         return ResponseEntity.ok()

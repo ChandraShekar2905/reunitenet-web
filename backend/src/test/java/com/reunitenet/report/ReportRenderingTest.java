@@ -1,10 +1,15 @@
 package com.reunitenet.report;
 
+import com.reunitenet.casestate.CaseStatus;
 import com.reunitenet.casestate.ReunificationCase;
 import com.reunitenet.model.Gender;
 import com.reunitenet.model.MatchResult;
 import com.reunitenet.model.MissingPersonReport;
 import com.reunitenet.persistence.AuditEntryEntity;
+import com.reunitenet.report.OperationStatistics.CaseLine;
+import com.reunitenet.report.OperationStatistics.IncidentCount;
+import com.reunitenet.report.OperationStatistics.RegionCount;
+import com.reunitenet.report.OperationStatistics.StatusCount;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -75,6 +80,15 @@ class ReportRenderingTest {
                 List.of(new AuditEntryEntity(NOW, "coordinator", "COORDINATOR", "CASE-1", "Mark CASE-1 reunited")), 1, NOW));
         assertTrue(audit.contains("coordinator") && audit.contains("Mark CASE-1 reunited"));
         assertTrue(text(new AuditTrailReport(format.newRenderer(), List.of(), 0, NOW)).contains("Nothing recorded yet."));
+
+        String statistics = text(new OperationStatisticsReport(format.newRenderer(), new OperationStatistics(2, 1,
+                List.of(new StatusCount(CaseStatus.OPEN, 3)), List.of(new RegionCount("Texas Gulf Coast", 2, 17)),
+                List.of(new IncidentCount(null, 17)), List.of(new CaseLine("CASE-3", "Mohammad Rahman", CaseStatus.OPEN, null))), NOW));
+        for (String s : List.of("Texas Gulf Coast", "17", "Not given", "Mohammad Rahman", "The newest 1 of 3 cases."))
+            assertTrue(statistics.contains(s), format + " lacks " + s);
+        String empty = text(new OperationStatisticsReport(format.newRenderer(),
+                new OperationStatistics(0, 0, List.of(), List.of(), List.of(), List.of()), NOW));
+        assertTrue(empty.contains("No survivors registered yet.") && empty.contains("No cases yet."));
     }
 
     @Test
