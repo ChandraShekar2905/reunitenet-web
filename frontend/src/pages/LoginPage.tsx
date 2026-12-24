@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
+import globe from '../assets/globe.svg'
 import type { Role } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { Footer } from '../components/Footer'
@@ -77,7 +78,8 @@ export function LoginPage() {
   }
 
   return (
-    <div className="page">
+    <div className="page login-page">
+      <img className="login-globe" src={globe} alt="" />      {/* decoration only, so the empty alt hides it from screen readers */}
       <header className="container nav-bar"><Wordmark /></header>
       <main className="page-main container login-hero">
         <div className="login-intro">
