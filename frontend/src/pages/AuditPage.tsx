@@ -7,10 +7,12 @@ import { can } from '../auth/permissions'
 import { DownloadMenu } from '../components/DownloadMenu'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
+import { usePageTitle } from '../components/usePageTitle'
 import { formatDateTime, plural, roleLabel } from '../format'
 
 /** Who did what and when. The menu hides this page from volunteers; the backend refuses them either way. */
 export function AuditPage() {
+  usePageTitle('Audit trail')
   const { user } = useAuth()
   return (
     <div className="container page-body">

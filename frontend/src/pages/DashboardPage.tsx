@@ -9,6 +9,7 @@ import { DownloadMenu } from '../components/DownloadMenu'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { StatusMarker } from '../components/StatusMarker'
+import { usePageTitle } from '../components/usePageTitle'
 import { formatAgo, formatDateTime, plural } from '../format'
 
 const ALERTS_SHOWN = 5
@@ -33,6 +34,7 @@ const byAttention = (a: CaseSummary, b: CaseSummary) => attention(a) - attention
 
 /** Counts, new matches found by imports, then the cases, narrowed by status and by name or case number. */
 export function DashboardPage() {
+  usePageTitle('Cases')
   const { user } = useAuth()
   const navigate = useNavigate()
   // The filters live in the address (?status=open&q=maria), so refresh, Back and shared links keep them.

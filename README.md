@@ -9,7 +9,7 @@ each report, and takes every case through review until the family is reunited.
 "Continue as Volunteer" on the login page; no password needed. The backend runs on a free tier that sleeps when idle, so the first sign-in can take about
 a minute while it wakes up.
 
-![ReuniteNet sign-in page: how it works in three steps on the left, the sign-in card with one-click demo buttons on the right](docs/screenshots/login.png)
+![ReuniteNet sign-in page: how it works in three steps on the left, one-click demo buttons above the sign-in form on the right](docs/screenshots/login.png)
 
 **Stack:** Java 21 · Spring Boot 4 · Spring Security (JWT) · Spring Data JPA · Flyway · PostgreSQL 16 ·
 React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker · GitHub Actions

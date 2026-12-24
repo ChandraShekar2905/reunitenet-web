@@ -15,6 +15,7 @@ import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
 import { StatusMarker } from '../components/StatusMarker'
 import { useToast } from '../components/toastContext'
+import { usePageTitle } from '../components/usePageTitle'
 import { formatDateTime, genderLabel, plural } from '../format'
 
 const MODES: { value: SearchMode; label: string }[] = [
@@ -53,6 +54,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
   const [searching, setSearching] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
   const [addingSibling, setAddingSibling] = useState(false)
+  usePageTitle(c ? `${c.report.fullName} · ${caseId}` : caseId)
 
   useEffect(() => {
     api<CaseResponse>(`/api/cases/${caseId}`)

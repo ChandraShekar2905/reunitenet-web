@@ -4,6 +4,7 @@ import type { AlertView, ImportResult } from '../api/types'
 import { AlertList } from '../components/AlertList'
 import { FileDrop } from '../components/FileDrop'
 import { PageHeader } from '../components/PageHeader'
+import { usePageTitle } from '../components/usePageTitle'
 import { plural } from '../format'
 
 const FORMAT_LABEL = { CSV: 'CSV', XML: 'XML', LEGACY_TXT: 'Legacy text feed' } as const
@@ -13,6 +14,7 @@ const loadAlerts = () => api<AlertView[]>('/api/alerts').catch(() => null)
 
 /** Upload a facility export; the backend picks the adapter from the file's extension. */
 export function ImportPage() {
+  usePageTitle('Import')
   const [file, setFile] = useState<File | null>(null)
   const [results, setResults] = useState<ImportResult[]>([])
   const [newAlerts, setNewAlerts] = useState<AlertView[]>([])

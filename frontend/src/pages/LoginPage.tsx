@@ -5,6 +5,7 @@ import type { Role } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { Footer } from '../components/Footer'
 import { Segmented } from '../components/Segmented'
+import { usePageTitle } from '../components/usePageTitle'
 import { Wordmark } from '../components/Wordmark'
 
 const ROLES: { value: Role; label: string }[] = [
@@ -28,8 +29,10 @@ const SLOW_MS = 4000
  */
 const DEMO_ACCOUNTS = [
   { role: 'COORDINATOR' as Role, label: 'Coordinator', username: 'coordinator',
+    can: 'Confirms matches, imports facility lists and reads the audit trail.',
     password: import.meta.env.VITE_DEMO_COORDINATOR_PASSWORD as string | undefined },
   { role: 'VOLUNTEER' as Role, label: 'Volunteer', username: 'volunteer',
+    can: 'Files reports, searches for matches and asks for a review.',
     password: import.meta.env.VITE_DEMO_VOLUNTEER_PASSWORD as string | undefined },
 ].filter((a): a is typeof a & { password: string } => !!a.password)
 
@@ -38,6 +41,7 @@ const DEMO_ACCOUNTS = [
  * and a wrong role is answered exactly like a wrong password.
  */
 export function LoginPage() {
+  usePageTitle('Sign in')
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
@@ -99,8 +103,32 @@ export function LoginPage() {
         </div>
 
         <div className="card login-card">
-          <h2 className="heading-sm">Sign in</h2>
-          <form className="login-form" onSubmit={submit}>
+          {DEMO_ACCOUNTS.length > 0 && (
+            <section className="demo-accounts" aria-labelledby="demo-title">
+              <div>
+                <h2 id="demo-title" className="heading-sm">Explore the demo</h2>
+                <p className="body-sm muted">One click, no password. Every record is fictional.</p>
+              </div>
+              {DEMO_ACCOUNTS.map((a, i) => (
+                <div key={a.role} className="demo-account">
+                  <button type="button" className={`btn btn-wide ${i === 0 ? 'btn-primary' : 'btn-secondary'}`} disabled={busy}
+                          aria-describedby={`demo-${a.role}`} onClick={() => signIn(a.username, a.password, a.role)}>
+                    Continue as {a.label}
+                  </button>
+                  <p id={`demo-${a.role}`} className="caption muted">{a.can}</p>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Both ways of signing in report here, between the two */}
+          {error && <p className="notice notice-error" role="alert">{error}</p>}
+          {slow && <p className="notice" role="status">The demo server is waking up. This can take about a minute.</p>}
+
+          <form className={`login-form${DEMO_ACCOUNTS.length > 0 ? ' rule-top' : ''}`} onSubmit={submit} aria-labelledby="signin-title">
+            <h2 id="signin-title" className={DEMO_ACCOUNTS.length > 0 ? 'title-sm' : 'heading-sm'}>
+              {DEMO_ACCOUNTS.length > 0 ? 'Or sign in with an account' : 'Sign in'}
+            </h2>
             <Segmented name="role" label="Sign in as" options={ROLES} value={role} onChange={setRole} />
             <div className="field">
               <label htmlFor="username">Username</label>
@@ -119,26 +147,11 @@ export function LoginPage() {
                 </button>
               </div>
             </div>
-            {error && <p className="notice notice-error" role="alert">{error}</p>}
-            <button type="submit" className="btn btn-primary btn-wide" disabled={busy}>
+            <button type="submit" className={`btn btn-wide ${DEMO_ACCOUNTS.length > 0 ? 'btn-secondary' : 'btn-primary'}`} disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            {slow
-              ? <p className="caption muted" role="status">The demo server is waking up. This can take about a minute.</p>
-              : <p className="caption muted">Accounts lock after 5 wrong passwords.</p>}
+            <p className="caption muted">Accounts lock after 5 wrong passwords.</p>
           </form>
-
-          {DEMO_ACCOUNTS.length > 0 && (
-            <section className="demo-accounts rule-top" aria-label="Demo accounts">
-              <p className="body-sm muted">Just looking around? No password needed.</p>
-              {DEMO_ACCOUNTS.map(a => (
-                <button key={a.role} type="button" className="btn btn-secondary btn-wide" disabled={busy}
-                        onClick={() => signIn(a.username, a.password, a.role)}>
-                  Continue as {a.label}
-                </button>
-              ))}
-            </section>
-          )}
         </div>
       </main>
       <Footer />

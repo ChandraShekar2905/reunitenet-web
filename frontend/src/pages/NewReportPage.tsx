@@ -4,6 +4,7 @@ import { ApiError, api } from '../api/client'
 import type { CaseResponse, FileReportRequest, ReferenceData } from '../api/types'
 import { PageHeader } from '../components/PageHeader'
 import { useToast } from '../components/toastContext'
+import { usePageTitle } from '../components/usePageTitle'
 
 const EMPTY = {
   fullName: '', age: '', gender: '', lastKnownLocation: '', description: '', lastSeenRegionId: '', incidentId: '',
@@ -25,6 +26,7 @@ function toRequest(f: Form): FileReportRequest {
 
 /** A family member reports someone missing; filing opens a case and goes straight to it. */
 export function NewReportPage() {
+  usePageTitle('File a report')
   const navigate = useNavigate()
   const toast = useToast()
   const [form, setForm] = useState<Form>(EMPTY)
