@@ -301,18 +301,17 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .legend-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
 
 /* ---------------------------------------------------------------- login: what the app does left, sign-in card right */
-/* The globe lies behind everything; the page clips what sticks out, and the footer covers its lower edge */
-.login-page { position: relative; overflow: hidden; }
-.login-page > * { position: relative; }
-.login-page > .login-globe { position: absolute; top: 40px; left: 50%; width: 860px; height: 860px; margin-left: -260px;
-  pointer-events: none; user-select: none;
-  mask-image: linear-gradient(to right, transparent 16%, black 34%); }      /* fades out before it reaches the text */
-@media (max-width: 1279px) { .login-page > .login-globe { opacity: 0.45; } }      /* less room: it reaches under the text */
+/* The globe's horizon rises from the footer, behind the content; the stage clips what sticks out at the sides */
+.login-stage { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 180px; }
+.login-stage + .footer { margin-top: 0; }
+.login-stage > * { position: relative; }
+.login-stage > .login-globe { position: absolute; bottom: 0; left: 50%; width: 1200px; max-width: none; transform: translateX(calc(-50% + 60px)); pointer-events: none; user-select: none; }
+@media (max-width: 1279px) { .login-stage > .login-globe { width: 900px; } }      /* less room: stay below the text */
 @media (max-width: 1023px) {
-  .login-page > .login-globe { width: 640px; height: 640px; top: 580px; left: auto; right: -270px; margin: 0; mask-image: none; opacity: 1; }
+  .login-stage { padding-bottom: 260px; }      /* one column: the globe gets a place of its own under the content */
+  .login-stage > .login-globe { width: 1000px; transform: translateX(-50%); }
 }
-/* No free space on phones: a small, faint piece in the top corner */
-@media (max-width: 767px) { .login-page > .login-globe { width: 340px; height: 340px; top: -150px; right: -150px; opacity: 0.5; } }
+@media (max-width: 767px) { .login-stage { padding-bottom: 170px; } .login-stage > .login-globe { width: 640px; } }
 .login-hero { display: grid; grid-template-columns: minmax(0, 1fr) 416px; gap: var(--space-xxl) var(--space-gutter); align-items: start;
   padding-top: var(--space-xxl); }
 .login-intro { display: grid; gap: var(--space-xxl); max-width: 520px; }

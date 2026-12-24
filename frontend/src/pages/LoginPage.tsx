@@ -78,71 +78,73 @@ export function LoginPage() {
   }
 
   return (
-    <div className="page login-page">
-      <img className="login-globe" src={globe} alt="" />      {/* decoration only, so the empty alt hides it from screen readers */}
-      <header className="container nav-bar"><Wordmark /></header>
-      <main className="page-main container login-hero">
-        <div className="login-intro">
-          <h1 className="statement">
-            <span className="lead">Every family, found faster. </span>
-            <span className="rest">One registry for people separated by disaster.</span>
-          </h1>
-          <ol className="steps">
-            {STEPS.map((s, i) => (
-              <li key={s.title}>
-                <span className="label-mono muted" aria-hidden="true">0{i + 1}</span>
-                <div>
-                  <h2 className="title-sm">{s.title}</h2>
-                  <p className="body-sm muted">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="card login-card">
-          <h2 className="heading-sm">Sign in</h2>
-          <form className="login-form" onSubmit={submit}>
-            <Segmented name="role" label="Sign in as" options={ROLES} value={role} onChange={setRole} />
-            <div className="field">
-              <label htmlFor="username">Username</label>
-              <input id="username" className="input" autoComplete="username" autoCapitalize="none" required
-                     value={username} onChange={e => setUsername(e.target.value)} />
-            </div>
-            <div className="field">
-              <label htmlFor="password">Password</label>
-              <div className="input-group">
-                <input id="password" className="input" type={showPassword ? 'text' : 'password'}
-                       autoComplete="current-password" required
-                       value={password} onChange={e => setPassword(e.target.value)} />
-                <button type="button" className="input-action" aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        onClick={() => setShowPassword(v => !v)}>
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            </div>
-            {error && <p className="notice notice-error" role="alert">{error}</p>}
-            <button type="submit" className="btn btn-primary btn-wide" disabled={busy}>
-              {busy ? 'Signing in…' : 'Sign in'}
-            </button>
-            {slow
-              ? <p className="caption muted" role="status">The demo server is waking up. This can take about a minute.</p>
-              : <p className="caption muted">Accounts lock after 5 wrong passwords.</p>}
-          </form>
-
-          {DEMO_ACCOUNTS.length > 0 && (
-            <section className="demo-accounts rule-top" aria-label="Demo accounts">
-              <p className="body-sm muted">Just looking around? No password needed.</p>
-              {DEMO_ACCOUNTS.map(a => (
-                <button key={a.role} type="button" className="btn btn-secondary btn-wide" disabled={busy}
-                        onClick={() => signIn(a.username, a.password, a.role)}>
-                  Continue as {a.label}
-                </button>
+    <div className="page">
+      <div className="login-stage">
+        <img className="login-globe" src={globe} alt="" />      {/* decoration only, so the empty alt hides it from screen readers */}
+        <header className="container nav-bar"><Wordmark /></header>
+        <main className="page-main container login-hero">
+          <div className="login-intro">
+            <h1 className="statement">
+              <span className="lead">Every family, found faster. </span>
+              <span className="rest">One registry for people separated by disaster.</span>
+            </h1>
+            <ol className="steps">
+              {STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <span className="label-mono muted" aria-hidden="true">0{i + 1}</span>
+                  <div>
+                    <h2 className="title-sm">{s.title}</h2>
+                    <p className="body-sm muted">{s.text}</p>
+                  </div>
+                </li>
               ))}
-            </section>
-          )}
-        </div>
-      </main>
+            </ol>
+          </div>
+
+          <div className="card login-card">
+            <h2 className="heading-sm">Sign in</h2>
+            <form className="login-form" onSubmit={submit}>
+              <Segmented name="role" label="Sign in as" options={ROLES} value={role} onChange={setRole} />
+              <div className="field">
+                <label htmlFor="username">Username</label>
+                <input id="username" className="input" autoComplete="username" autoCapitalize="none" required
+                       value={username} onChange={e => setUsername(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="password">Password</label>
+                <div className="input-group">
+                  <input id="password" className="input" type={showPassword ? 'text' : 'password'}
+                         autoComplete="current-password" required
+                         value={password} onChange={e => setPassword(e.target.value)} />
+                  <button type="button" className="input-action" aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword(v => !v)}>
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+              {error && <p className="notice notice-error" role="alert">{error}</p>}
+              <button type="submit" className="btn btn-primary btn-wide" disabled={busy}>
+                {busy ? 'Signing in…' : 'Sign in'}
+              </button>
+              {slow
+                ? <p className="caption muted" role="status">The demo server is waking up. This can take about a minute.</p>
+                : <p className="caption muted">Accounts lock after 5 wrong passwords.</p>}
+            </form>
+
+            {DEMO_ACCOUNTS.length > 0 && (
+              <section className="demo-accounts rule-top" aria-label="Demo accounts">
+                <p className="body-sm muted">Just looking around? No password needed.</p>
+                {DEMO_ACCOUNTS.map(a => (
+                  <button key={a.role} type="button" className="btn btn-secondary btn-wide" disabled={busy}
+                          onClick={() => signIn(a.username, a.password, a.role)}>
+                    Continue as {a.label}
+                  </button>
+                ))}
+              </section>
+            )}
+          </div>
+        </main>
+      </div>
       <Footer />
     </div>
   )
