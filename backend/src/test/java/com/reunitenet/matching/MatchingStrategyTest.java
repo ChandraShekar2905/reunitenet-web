@@ -22,6 +22,18 @@ class MatchingStrategyTest {
         assertEquals(0.0, s.score(report("Lily Chen", 1, "", ""), survivor("Noah Johnson", 1, "", "")));
     }
 
+    /** Soundex only knows A-Z, so these names have no code. Two missing codes must not count as sounding alike. */
+    @Test
+    void namesWithoutASoundexCodeMatchOnlyWhenWrittenTheSame() {
+        MatchingStrategyAPI s = new PhoneticNameStrategy();
+        assertEquals(0.0, s.score(report("李 伟", 1, "", ""), survivor("王 芳", 1, "", "")));
+        assertEquals(0.0, s.score(report("محمد رحمن", 1, "", ""), survivor("李 伟", 1, "", "")));
+        assertEquals(0.0, s.score(report("李伟", 1, "", ""), survivor("王芳", 1, "", "")));
+        assertEquals(1.0, s.score(report("李 伟", 1, "", ""), survivor("李 伟", 1, "", "")));
+        assertEquals(0.70, s.score(report("李 伟", 1, "", ""), survivor("李 芳", 1, "", "")));
+        assertEquals(0.40, s.score(report("محمد رحمن", 1, "", ""), survivor("علي رحمن", 1, "", "")));
+    }
+
     @Test
     void ageStrategyUsesTolerance() {
         MatchingStrategyAPI s = new AgeRangeStrategy(2);
