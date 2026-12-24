@@ -19,7 +19,9 @@ import java.nio.charset.StandardCharsets;
 import static com.reunitenet.TestData.as;
 import static com.reunitenet.TestData.sampleFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -68,6 +70,21 @@ class ImportControllerTest {
                 .andExpect(jsonPath("$.datasetId").doesNotExist())
                 .andExpect(jsonPath("$.recordsAdded").value(0))
                 .andExpect(jsonPath("$.duplicatesSkipped").value(8));
+    }
+
+    @Test
+    void recentImportsAreListedNewestFirst() throws Exception {
+        upload("btr_redcross_camp.txt", sampleFile("btr_redcross_camp.txt"));
+        upload("glv_island_shelter.csv", sampleFile("glv_island_shelter.csv"));
+        upload("glv_island_shelter.csv", sampleFile("glv_island_shelter.csv"));      // nothing new, so not listed
+        mockMvc.perform(get("/api/imports").with(as(Role.COORDINATOR)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].fileName", contains("glv_island_shelter.csv", "btr_redcross_camp.txt")))
+                .andExpect(jsonPath("$[0].facilityName").value("Galveston Island Community Shelter"))
+                .andExpect(jsonPath("$[0].recordsAdded").value(8))
+                .andExpect(jsonPath("$[0].importedBy").value("coordinator"))
+                .andExpect(jsonPath("$[0].importedAt").isNotEmpty());
+        mockMvc.perform(get("/api/imports").with(as(Role.VOLUNTEER))).andExpect(status().isForbidden());
     }
 
     @Test

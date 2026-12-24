@@ -115,7 +115,7 @@ class AuditTrailTest {
     @Test
     @WithMockUser
     void longTrailsComeInPages() throws Exception {
-        for (int i = 1; i <= 51; i++) events.publishEvent(new ActionPerformed(null, "Action " + i));
+        for (int i = 1; i <= 51; i++) events.publishEvent(new ActionPerformed(ActionType.SEARCH, null, "Action " + i));
         audit(Role.ADMIN)
                 .andExpect(jsonPath("$.entries", hasSize(50)))
                 .andExpect(jsonPath("$.entries[0].description").value("Action 51"))
@@ -124,6 +124,32 @@ class AuditTrailTest {
                 .andExpect(jsonPath("$.entries[*].description", contains("Action 1")))
                 .andExpect(jsonPath("$.page").value(1));
         mvc.perform(get("/api/audit?page=-1").with(as(Role.ADMIN))).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theTrailCanBeFilteredByPersonAndKindOfAction() throws Exception {
+        importFile();
+        String c = file(Role.VOLUNTEER, "/api/reports", MOHAMMAD);
+        String search = "{\"caseId\": \"" + c + "\"}";
+        send(Role.VOLUNTEER, "/api/matches/search", search);
+        send(Role.COORDINATOR, "/api/matches/search", search);
+        send(Role.VOLUNTEER, "/api/cases/" + c + "/review-request", RC_0042);
+        send(Role.COORDINATOR, "/api/cases/" + c + "/confirm", RC_0042);
+
+        filtered("type=DECISION").andExpect(jsonPath("$.entries[*].description", contains("Confirm match RC-0042 for " + c)));
+        filtered("type=REVIEW").andExpect(jsonPath("$.total").value(1));
+        filtered("type=IMPORT").andExpect(jsonPath("$.total").value(1));
+        filtered("type=SEARCH").andExpect(jsonPath("$.total").value(2));
+        filtered("username=volunteer").andExpect(jsonPath("$.total").value(3));
+        filtered("username=volunteer&type=SEARCH")
+                .andExpect(jsonPath("$.entries[*].username", contains("volunteer")))
+                .andExpect(jsonPath("$.usernames", contains("coordinator", "volunteer")));      // everyone, not only the match
+        filtered("type=EXPORT").andExpect(jsonPath("$.entries", empty()));
+        mvc.perform(get("/api/audit?type=NONSENSE").with(as(Role.ADMIN))).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions filtered(String query) throws Exception {
+        return mvc.perform(get("/api/audit?" + query).with(as(Role.ADMIN))).andExpect(status().isOk());
     }
 
     @Test

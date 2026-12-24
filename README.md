@@ -40,7 +40,7 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
   transaction as the case change (a transactional outbox), sent in the background, and tried up to three times. Emails never
   say where the person is, because nobody has checked who filed the report. On the live demo, sending is simulated.
 - **Audit trail.** Every import, report, search and decision is recorded with who did it, in which role, and when.
-  Coordinators and administrators can read it.
+  Coordinators and administrators can read it, by day, filtered by person or kind of action.
 - **Report export.** Download a case summary, the audit trail or the operation's statistics as PDF, HTML or CSV.
   Each export is itself recorded in the audit trail.
 - **Facilities map.** Every facility on a Leaflet map with its current survivor count.
@@ -108,8 +108,9 @@ Errors come back as RFC 9457 problem-details JSON.
 | `GET` | `/api/reference` | `VIEW_DATA` |
 | `GET` | `/api/facilities` | `VIEW_DATA` |
 | `POST` | `/api/imports` (multipart file) | `IMPORT_DATA` |
+| `GET` | `/api/imports` (the latest ten) | `IMPORT_DATA` |
 | `GET` | `/api/alerts` | `VIEW_DATA` |
-| `GET` | `/api/audit?page=0` | `VIEW_AUDIT` |
+| `GET` | `/api/audit?page=0` (optional: `username`, `type`) | `VIEW_AUDIT` |
 | `GET` | `/api/audit/export?format=PDF` (or `HTML`, `CSV`) | `VIEW_AUDIT` + `EXPORT_REPORTS` |
 | `GET` | `/api/statistics/export?format=PDF` (or `HTML`, `CSV`) | `EXPORT_REPORTS` |
 | `POST` | `/api/reports` | `FILE_REPORT` |
@@ -171,7 +172,8 @@ npm run dev
 ```
 
 **Sample data.** Fictional facility files in all three formats are in
-`backend/src/test/resources/sample-data/`. Sign in as a coordinator and upload them on the Import page.
+`backend/src/test/resources/sample-data/`. Sign in as a coordinator and upload them on the Import page,
+which also offers one of each format to download.
 
 ## Tests
 

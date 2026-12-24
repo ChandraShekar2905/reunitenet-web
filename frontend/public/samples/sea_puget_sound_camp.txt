@@ -1,0 +1,15 @@
+# Puget Sound Relief Camp | legacy registration feed
+# facility: Puget Sound Relief Camp
+# facility-id: SEA-PSR
+# Earthquake and aftershocks
+# FORMAT: ID|LAST, FIRST|AGE|SEX|LOCATION|DESCRIPTION|DATE|PHOTO|INCIDENT
+PSR-11|TANAKA, AIKO|30|F|Pioneer Square|cat carrier, white scarf|2026-11-09||CASCADIA
+PSR-12|LARSEN, ERIK|52|M|Ballard|fisherman jacket, beard|2026-11-09||CASCADIA
+PSR-13|LARSEN, FREYA|9|F|Ballard|blue rain boots, freckles|2026-11-09||CASCADIA
+PSR-14|NGUYEN, KIM|67|F|International District|walking stick, jade bracelet|2026-11-09||CASCADIA
+PSR-15|OKAFOR, ISAAC|40|M|Capitol Hill|glasses, cycling jacket|2026-11-10||CASCADIA
+PSR-16|SCHMIDT, PETER|58|M|West Seattle|orange vest, cut on forehead|2026-11-10||CASCADIA
+PSR-17|HADDAD, NADIA|11|F|Beacon Hill|yellow hijab, purple backpack, glasses|2026-11-10||CASCADIA
+PSR-18|BROWN, OLIVIA|23|F|Fremont|nose ring, green raincoat|2026-11-10||
+PSR-19|GARCIA, MATEO|4|M|Rainier Valley|dinosaur raincoat, missing shoe|2026-11-11||CASCADIA
+PSR-20|WILSON, GEORGE|81|M|Queen Anne|oxygen tank, tweed cap|2026-11-11||CASCADIA

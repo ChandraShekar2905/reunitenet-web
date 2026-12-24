@@ -1,5 +1,6 @@
 package com.reunitenet.report;
 
+import com.reunitenet.audit.ActionType;
 import com.reunitenet.casestate.CaseStatus;
 import com.reunitenet.casestate.ReunificationCase;
 import com.reunitenet.model.Gender;
@@ -77,7 +78,7 @@ class ReportRenderingTest {
             assertTrue(summary.contains(s), format + " lacks " + s);
 
         String audit = text(new AuditTrailReport(format.newRenderer(),
-                List.of(new AuditEntryEntity(NOW, "coordinator", "COORDINATOR", "CASE-1", "Mark CASE-1 reunited")), 1, NOW));
+                List.of(new AuditEntryEntity(NOW, "coordinator", "COORDINATOR", ActionType.DECISION, "CASE-1", "Mark CASE-1 reunited")), 1, NOW));
         assertTrue(audit.contains("coordinator") && audit.contains("Mark CASE-1 reunited"));
         assertTrue(text(new AuditTrailReport(format.newRenderer(), List.of(), 0, NOW)).contains("Nothing recorded yet."));
 
@@ -111,7 +112,7 @@ class ReportRenderingTest {
     @Test
     void longPdfTablesContinueOnNewPagesWithTheirHeader() {
         List<AuditEntryEntity> many = IntStream.rangeClosed(1, 120)
-                .mapToObj(i -> new AuditEntryEntity(NOW, "volunteer", "VOLUNTEER", null, "Action " + i)).toList();
+                .mapToObj(i -> new AuditEntryEntity(NOW, "volunteer", "VOLUNTEER", ActionType.SEARCH, null, "Action " + i)).toList();
         List<String> pages = pdfPages(new AuditTrailReport(ReportFormat.PDF.newRenderer(), many, 120, NOW).generate());
         assertTrue(pages.size() > 1);
         for (int i = 0; i < pages.size(); i++) {

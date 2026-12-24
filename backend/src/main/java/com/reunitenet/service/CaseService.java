@@ -1,6 +1,7 @@
 package com.reunitenet.service;
 
 import com.reunitenet.audit.ActionPerformed;
+import com.reunitenet.audit.ActionType;
 import com.reunitenet.casestate.CaseStatus;
 import com.reunitenet.casestate.ReunificationCase;
 import com.reunitenet.matching.RegionWideningSearch;
@@ -64,7 +65,7 @@ public class CaseService {
                 reporterEmail, relationship, lastSeenRegionId, incidentId, clock.instant());
         ReunificationCase c = new ReunificationCase("CASE-" + n, report, clock);
         store.create(c);
-        done(c, "File report for " + profile.getFullName() + " (" + c.getCaseId() + ")");
+        done(c, ActionType.REPORT, "File report for " + profile.getFullName() + " (" + c.getCaseId() + ")");
         return c;
     }
 
@@ -82,7 +83,7 @@ public class CaseService {
         original.linkSibling(c);
         store.create(c);
         store.save(original);
-        done(c, "File sibling report for " + sibling.getFullName() + " (" + c.getCaseId() + ", sibling of " + originalCaseId + ")");
+        done(c, ActionType.REPORT, "File sibling report for " + sibling.getFullName() + " (" + c.getCaseId() + ", sibling of " + originalCaseId + ")");
         return c;
     }
 
@@ -94,28 +95,29 @@ public class CaseService {
         SearchOutcome outcome = search.search(c.getReport(), m, registry.regions(), registry.survivors());
         c.onMatchFound(outcome.results());                  // State: may refuse (e.g. a confirmed case)
         store.save(c);
-        done(c, m.getLabel() + " for " + caseId);
+        done(c, ActionType.SEARCH, m.getLabel() + " for " + caseId);
         return new CaseSearch(outcome, c);
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_MATCH')")
     public ReunificationCase confirm(String caseId, String recordId) {
-        return change(caseId, c -> c.confirmMatch(recordId), "Confirm match " + recordId + " for " + caseId);
+        return change(caseId, c -> c.confirmMatch(recordId), ActionType.DECISION, "Confirm match " + recordId + " for " + caseId);
     }
 
     @PreAuthorize("hasAuthority('REJECT_MATCH')")
     public ReunificationCase reject(String caseId) {
-        return change(caseId, ReunificationCase::rejectMatch, "Reject candidates for " + caseId);
+        return change(caseId, ReunificationCase::rejectMatch, ActionType.DECISION, "Reject candidates for " + caseId);
     }
 
     @PreAuthorize("hasAuthority('REQUEST_REVIEW')")
     public ReunificationCase requestReview(String caseId, String recordId, String requestedBy) {
-        return change(caseId, c -> c.requestReview(recordId, requestedBy), "Request review of " + recordId + " for " + caseId);
+        return change(caseId, c -> c.requestReview(recordId, requestedBy), ActionType.REVIEW,
+                "Request review of " + recordId + " for " + caseId);
     }
 
     @PreAuthorize("hasAuthority('MARK_REUNITED')")
     public ReunificationCase markReunited(String caseId) {
-        return change(caseId, ReunificationCase::markReunited, "Mark " + caseId + " reunited");
+        return change(caseId, ReunificationCase::markReunited, ActionType.DECISION, "Mark " + caseId + " reunited");
     }
 
     @PreAuthorize("hasAuthority('VIEW_DATA')")
@@ -130,18 +132,19 @@ public class CaseService {
         return store.findAll();
     }
 
-    private ReunificationCase change(String caseId, Consumer<ReunificationCase> action, String description) {
+    private ReunificationCase change(String caseId, Consumer<ReunificationCase> action, ActionType type,
+                                     String description) {
         ReunificationCase c = get(caseId);
         CaseStatus before = c.getStatus();
         action.accept(c);                                   // the State validates and transitions, or throws
         store.save(c);
-        done(c, description);
+        done(c, type, description);
         if (c.getStatus() != before)
             events.publishEvent(new CaseStatusChanged(caseId, c.getStatus(), c.getReport()));
         return c;
     }
 
-    private void done(ReunificationCase c, String description) {
-        events.publishEvent(new ActionPerformed(c.getCaseId(), description));
+    private void done(ReunificationCase c, ActionType type, String description) {
+        events.publishEvent(new ActionPerformed(type, c.getCaseId(), description));
     }
 }

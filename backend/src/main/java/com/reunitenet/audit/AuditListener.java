@@ -37,6 +37,7 @@ public class AuditListener {
         String role = user.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .filter(a -> a != null && a.startsWith(ROLE_PREFIX)).map(a -> a.substring(ROLE_PREFIX.length()))
                 .findFirst().orElse(null);
-        entries.save(new AuditEntryEntity(clock.instant(), user.getName(), role, action.caseId(), action.description()));
+        entries.save(new AuditEntryEntity(clock.instant(), user.getName(), role, action.type(), action.caseId(),
+                action.description()));
     }
 }

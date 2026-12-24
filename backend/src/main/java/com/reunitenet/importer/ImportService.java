@@ -1,6 +1,7 @@
 package com.reunitenet.importer;
 
 import com.reunitenet.audit.ActionPerformed;
+import com.reunitenet.audit.ActionType;
 import com.reunitenet.model.SurvivorRecord;
 import com.reunitenet.persistence.DatasetEntity;
 import com.reunitenet.persistence.DatasetRepository;
@@ -11,6 +12,7 @@ import com.reunitenet.persistence.IncidentRepository;
 import com.reunitenet.persistence.SurvivorRecordEntity;
 import com.reunitenet.persistence.SurvivorRecordRepository;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Limit;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,8 @@ import java.util.stream.Collectors;
 /** Imports one facility file: pick the adapter, read the records, link facilities, skip duplicates, save. */
 @Service
 public class ImportService {
+    private static final int RECENT = 10;
+
     private final RecordSourceCatalog sources;
     private final FacilityRepository facilities;
     private final IncidentRepository incidents;
@@ -74,11 +78,18 @@ public class ImportService {
                 facilityId, added.size(), importedBy, clock.instant()));
         survivors.saveAll(added.stream()
                 .map(r -> SurvivorRecordEntity.from(r, facilityByRecord.get(r.recordId()), datasetId)).toList());
-        events.publishEvent(new ActionPerformed(null, "Import " + fileName + " (" + added.size() + " people)"));
+        events.publishEvent(new ActionPerformed(ActionType.IMPORT, null, "Import " + fileName + " (" + added.size() + " people)"));
         events.publishEvent(new DatasetImported(datasetId, fileName,                // Observer: whoever listens reacts
                 added.stream().map(SurvivorRecord::recordId).collect(Collectors.toUnmodifiableSet())));
         return new ImportResult(datasetId, fileName, factory.getFormat(), source.getSourceName(), facilityId,
                 records.size(), added.size(), records.size() - added.size());
+    }
+
+    /** The latest imports. A file with nothing new stored no dataset, so it is not in the list. */
+    @PreAuthorize("hasAuthority('IMPORT_DATA')")
+    @Transactional(readOnly = true)
+    public List<RecentImport> recentImports() {
+        return datasets.findNewest(Limit.of(RECENT));
     }
 
     private static List<SurvivorRecord> read(String fileName, SurvivorRecordSourceAPI source) {

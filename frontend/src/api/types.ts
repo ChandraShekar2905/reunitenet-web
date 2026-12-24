@@ -132,7 +132,20 @@ export interface ImportResult {
   duplicatesSkipped: number
 }
 
-/** One page of the audit trail, newest first; page counts from 0. */
+/** One stored import. facilityName can be null for a file that named no known facility. */
+export interface RecentImport {
+  datasetId: string
+  fileName: string
+  format: ImportResult['format']
+  facilityName: string | null
+  recordsAdded: number
+  importedBy: string | null
+  importedAt: string
+}
+
+export type ActionType = 'IMPORT' | 'REPORT' | 'SEARCH' | 'REVIEW' | 'DECISION' | 'EXPORT'
+
+/** One page of the audit trail, newest first; page counts from 0. usernames is everyone in the whole trail. */
 export interface AuditPageResponse {
   entries: {
     id: number
@@ -145,6 +158,7 @@ export interface AuditPageResponse {
   page: number
   totalPages: number
   total: number
+  usernames: string[]
 }
 
 /** Raised when an import adds a possible match for an active case. */

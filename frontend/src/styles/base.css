@@ -225,6 +225,18 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
   .table.stacked td:empty { display: none; }
 }
 
+/* The audit trail's day headings, and its pages under the table */
+.table .day-row th { padding-top: var(--space-lg); font: 600 13px/20px var(--font-sans); text-transform: none; color: var(--color-ink); }
+@media (max-width: 767px) { .table.stacked .day-row th { padding: var(--space-sm) 0 0; border: 0; } }
+.table .after-number { padding-left: var(--space-lg); }
+@media (max-width: 767px) { .table.stacked .after-number { padding-left: 0; } }
+.pager { justify-content: flex-end; padding-top: var(--space-md); }
+
+/* ---------------------------------------------------------------- sample files on the import page */
+.samples { padding: var(--space-lg); }
+.samples ul { list-style: none; margin: 0; padding: 0; }
+.samples li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-top: 1px solid var(--color-hairline); font-size: 15px; line-height: 20px; }
+
 /* ---------------------------------------------------------------- loading placeholders */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .loading-rows { animation: appear 200ms 150ms backwards; }      /* a quick answer never shows them */

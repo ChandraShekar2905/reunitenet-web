@@ -7,6 +7,21 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso))
 }
 
+const timeOnly = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
+
+export function formatTime(iso: string): string {
+  return timeOnly.format(new Date(iso))
+}
+
+/** The day in the reader's own time zone: "Today", "Yesterday" or the date. */
+export function formatDay(iso: string): string {
+  const day = dateOnly.format(new Date(iso))
+  const now = new Date()
+  if (day === dateOnly.format(now)) return 'Today'
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  return day === dateOnly.format(yesterday) ? 'Yesterday' : day
+}
+
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'short' })
 const dateOnly = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 

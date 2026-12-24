@@ -1,6 +1,7 @@
 package com.reunitenet.service;
 
 import com.reunitenet.audit.ActionPerformed;
+import com.reunitenet.audit.ActionType;
 import com.reunitenet.casestate.ReunificationCase;
 import com.reunitenet.persistence.AuditEntryEntity;
 import com.reunitenet.persistence.AuditEntryRepository;
@@ -92,7 +93,7 @@ public class ReportExportService {
 
     private ReportFile export(AbstractReport report, String name, ReportFormat format, String caseId, String action) {
         byte[] content = report.generate();
-        events.publishEvent(new ActionPerformed(caseId, action + " (" + format + ")"));
+        events.publishEvent(new ActionPerformed(ActionType.EXPORT, caseId, action + " (" + format + ")"));
         return new ReportFile(name + "." + format.getExtension(), format, content);
     }
 }
