@@ -53,7 +53,7 @@
 
   --content-width: 1280px;
   --control-height: 36px;   /* buttons */
-  --pill-height: 28px;      /* pills, tabs, small buttons */
+  --pill-height: 28px;      /* small buttons */
 }
 
 /* Map pins by facility type: muted, and always named in the legend and popups (the colour exception) */

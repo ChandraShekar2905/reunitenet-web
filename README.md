@@ -5,8 +5,8 @@ each keep their own list of the people they have taken in, in their own file for
 missing-person reports. ReuniteNet imports those facility lists, searches them for likely matches to
 each report, and takes every case through review until the family is reunited.
 
-**Live demo: [reunitenet.com](https://reunitenet.com)**. Sign in with one of the demo accounts
-shown on the login page. The backend runs on a free tier that sleeps when idle, so the first sign-in can take about
+**Live demo: [reunitenet.com](https://reunitenet.com)**. Choose "Continue as Coordinator" or
+"Continue as Volunteer" on the login page; no password needed. The backend runs on a free tier that sleeps when idle, so the first sign-in can take about
 a minute while it wakes up.
 
 ![ReuniteNet sign-in page: the statement on the left, the sign-in card with demo accounts on the right](docs/screenshots/login.png)
@@ -217,7 +217,7 @@ Use `/actuator/health` as the host's health check.
 | Variable | Purpose |
 |---|---|
 | `VITE_API_URL` | The backend's public URL, e.g. `https://reunitenet-api.example.app`. Read at **build** time, so redeploy the frontend after changing it. |
-| `VITE_DEMO_COORDINATOR_PASSWORD` | Optional. Shows the `coordinator` account in a "Try the demo" box on the login page. Must match the backend's demo password. Public once set. |
+| `VITE_DEMO_COORDINATOR_PASSWORD` | Optional. Shows a one-click "Continue as Coordinator" button on the login page. Must match the backend's demo password. Public once set. |
 | `VITE_DEMO_VOLUNTEER_PASSWORD` | Optional. Same, for the `volunteer` account. The admin account is never shown. |
 | `VITE_CARTO_API_KEY` | Basemap key from [CARTO](https://carto.com/basemaps/apikey) (free for non-commercial use). Restrict it to the frontend's domain; CARTO requires a separate key for `localhost`. Without it the map tiles show a watermark. |
 

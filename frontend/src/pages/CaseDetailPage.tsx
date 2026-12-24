@@ -7,12 +7,13 @@ import { can } from '../auth/permissions'
 import { AddSiblingForm } from '../components/AddSiblingForm'
 import { DownloadButtons } from '../components/DownloadButtons'
 import { FamilyEmails } from '../components/FamilyEmails'
+import { Segmented } from '../components/Segmented'
 import { StatusMarker } from '../components/StatusMarker'
 import { formatDateTime, genderLabel, plural } from '../format'
 
-const MODES: { mode: SearchMode; label: string }[] = [
-  { mode: 'STANDARD', label: 'Standard' },
-  { mode: 'CHILD_PRIORITY', label: 'Child priority' },
+const MODES: { value: SearchMode; label: string }[] = [
+  { value: 'STANDARD', label: 'Standard' },
+  { value: 'CHILD_PRIORITY', label: 'Child priority' },
 ]
 
 /**
@@ -128,12 +129,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
           {canSearch && (
             <div className="card stack" style={{ padding: 'var(--space-lg)' }}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <div className="pill-row" role="tablist" aria-label="Search mode">
-                  {MODES.map(m => (
-                    <button key={m.mode} type="button" role="tab" className="pill" aria-selected={chosenMode === m.mode}
-                            onClick={() => setMode(m.mode)}>{m.label}</button>
-                  ))}
-                </div>
+                <Segmented name="search-mode" label="Search mode" options={MODES} value={chosenMode} onChange={setMode} />
                 <button type="button" className="btn btn-primary" disabled={busy} onClick={runSearch}>
                   {busy ? 'Searching…' : c.candidates.length ? 'Search again' : 'Run match search'}
                 </button>

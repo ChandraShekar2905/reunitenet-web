@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { AlertView, CaseSummary } from '../api/types'
 import { useAuth } from '../auth/authContext'
-import { can } from '../auth/permissions'
 import { AlertList } from '../components/AlertList'
 import { StatusMarker } from '../components/StatusMarker'
 import { plural } from '../format'
@@ -62,7 +61,6 @@ export function DashboardPage() {
             <h2 className="heading-sm">Cases</h2>
             {cases && <span className="label-mono muted">{plural(cases.length, 'case')}</span>}
           </div>
-          {can(user, 'FILE_REPORT') && <Link to="/reports/new" className="btn btn-primary">File a report</Link>}
         </div>
 
         {error && <p className="notice notice-error" role="alert" style={{ marginTop: 'var(--space-md)' }}>{error}</p>}
