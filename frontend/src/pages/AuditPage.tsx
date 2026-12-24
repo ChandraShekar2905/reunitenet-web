@@ -4,6 +4,7 @@ import { ApiError, api } from '../api/client'
 import type { AuditPageResponse } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
+import { DownloadButtons } from '../components/DownloadButtons'
 import { formatDateTime, plural, roleLabel } from '../format'
 
 /** Who did what and when. The menu hides this page from volunteers; the backend refuses them either way. */
@@ -22,6 +23,7 @@ export function AuditPage() {
 }
 
 function AuditTable() {
+  const { user } = useAuth()
   // The page number lives in the address (?page=2), so refresh, Back and shared links all keep the place.
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1)
@@ -54,6 +56,11 @@ function AuditTable() {
         )}
       </div>
 
+      {can(user, 'EXPORT_REPORTS') && (
+        <div style={{ marginTop: 'var(--space-md)' }}>
+          <DownloadButtons path="/api/audit/export" label="Download audit trail" />
+        </div>
+      )}
       {error && <p className="notice notice-error" role="alert" style={{ marginTop: 'var(--space-md)' }}>{error}</p>}
       {!data && !error && <p className="empty muted">Loading…</p>}
       {data?.entries.length === 0 && (

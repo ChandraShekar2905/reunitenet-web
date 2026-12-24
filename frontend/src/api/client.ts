@@ -31,8 +31,25 @@ interface Options {
   skipAuthHandling?: boolean
 }
 
-export async function api<T>(path: string, { method = 'GET', body, skipAuthHandling = false }: Options = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
+/** Sends a request and returns the JSON answer. */
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  const res = await send(path, 'application/json', options)
+  return (res.status === 204 ? undefined : await res.json()) as T
+}
+
+/**
+ * Fetches a file. A plain link can't do this: the browser would not send the token with it.
+ * fileName comes from the Content-Disposition header, null if the server gave none.
+ */
+export async function download(path: string): Promise<{ blob: Blob; fileName: string | null }> {
+  const res = await send(path, '*/*')
+  const fileName = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? null
+  return { blob: await res.blob(), fileName }
+}
+
+/** What every request shares: the token, the body, and turning failures into an ApiError. */
+async function send(path: string, accept: string, { method = 'GET', body, skipAuthHandling = false }: Options = {}): Promise<Response> {
+  const headers: Record<string, string> = { Accept: accept }
   if (token) headers.Authorization = `Bearer ${token}`
   // FormData (file uploads) sets its own multipart Content-Type with the boundary; everything else is JSON.
   const isForm = body instanceof FormData
@@ -51,5 +68,5 @@ export async function api<T>(path: string, { method = 'GET', body, skipAuthHandl
     const problem = await res.json().catch(() => null) as { detail?: string; title?: string } | null
     throw new ApiError(res.status, problem?.detail ?? problem?.title ?? `Request failed (${res.status})`)
   }
-  return (res.status === 204 ? undefined : await res.json()) as T
+  return res
 }

@@ -5,6 +5,7 @@ import type { CandidateView, CaseResponse, ReferenceData, SearchMode, SearchResp
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { AddSiblingForm } from '../components/AddSiblingForm'
+import { DownloadButtons } from '../components/DownloadButtons'
 import { StatusMarker } from '../components/StatusMarker'
 import { formatDateTime, genderLabel, plural } from '../format'
 
@@ -100,6 +101,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
             <Link to={`/cases/${r.siblingOfCaseId}`} className="body-sm">Sibling of {r.siblingOfCaseId}</Link>
           )}
         </div>
+        {can(user, 'EXPORT_REPORTS') && <DownloadButtons path={`/api/cases/${caseId}/export`} label="Download summary" />}
       </div>
 
       {error && <p className="notice notice-error" role="alert">{error}</p>}
