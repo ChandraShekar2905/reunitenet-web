@@ -6,6 +6,7 @@ import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { AddSiblingForm } from '../components/AddSiblingForm'
 import { DownloadButtons } from '../components/DownloadButtons'
+import { FamilyEmails } from '../components/FamilyEmails'
 import { StatusMarker } from '../components/StatusMarker'
 import { formatDateTime, genderLabel, plural } from '../format'
 
@@ -200,6 +201,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
                             onFiled={sibling => navigate(`/cases/${sibling.caseId}`)}
                             onCancel={() => setAddingSibling(false)} />
           )}
+          <FamilyEmails caseId={caseId} status={c.status} hasAddress={!!r.reporterEmail} />
           <div className="stack">
             <h2 className="title-sm">History</h2>
             <ol className="timeline">

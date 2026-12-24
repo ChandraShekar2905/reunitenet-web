@@ -36,6 +36,9 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
   each other's change to the same case.
 - **Sibling reports.** Add a missing brother or sister from an existing case: the new case copies the reporter,
   contacts, place and incident, and links back to the original.
+- **Emails to families.** Confirming a match or marking a case reunited writes the reporter an email. It is saved in the same
+  transaction as the case change (a transactional outbox), sent in the background, and tried up to three times. Emails never
+  say where the person is, because nobody has checked who filed the report. On the live demo, sending is simulated.
 - **Audit trail.** Every import, report, search and decision is recorded with who did it, in which role, and when.
   Coordinators and administrators can read it.
 - **Report export.** Download a case summary or the audit trail as PDF, HTML or CSV. Each export is itself recorded in the
@@ -57,8 +60,10 @@ and let Spring replace the ones that only existed to wire the desktop app togeth
 | **Factory Method** | `importer/AbstractRecordSourceFactory` → one factory per format | Creates the right adapter for an uploaded file. Callers never name an adapter class. |
 | **Prototype** | `model/MissingPersonReport.cloneForSibling` | Creates a sibling's report by copying an existing one and replacing only the person's own details. |
 | **Observer** | `importer/DatasetImported` → `service/AutoRematchListener` | `ImportService` publishes an event and the listener re-matches active cases, so importing knows nothing about matching. It runs after the import commits, so a failed re-match never loses imported data. |
+| **Observer** | `notification/CaseStatusChanged` → `notification/FamilyEmailListener` | `CaseService` announces a new status and the listener writes the family's email, so case handling knows nothing about email. |
 | **Observer** | `audit/ActionPerformed` → `audit/AuditListener` | Services publish what a user did and the listener records it. It runs inside the action's own transaction, so an action and its audit entry are saved together or not at all. |
 | **Bridge** | `report/AbstractReport` (`CaseSummaryReport`, `AuditTrailReport`) → `report/ReportRendererAPI` (`PdfReportRenderer`, `HtmlReportRenderer`, `CsvReportRenderer`) | What a report says and which file format it becomes vary independently, so a new format works for every report and a new report comes in every format. |
+| **Adapter** | `notification/EmailGatewayAPI` → `SmtpEmailGateway`, `SimulatedEmailGateway` | Wraps Spring's `JavaMailSender` behind the app's own interface. A setting picks the real or the simulated one at startup. |
 
 **Replaced by Spring:**
 
@@ -81,6 +86,7 @@ backend/                       Spring Boot API (package com.reunitenet)
   src/main/java/.../matching   Strategy, Composite, Template Method, region widening
   src/main/java/.../casestate  State pattern for the case lifecycle
   src/main/java/.../importer   Adapters + Factory Method for facility files
+  src/main/java/.../notification   Emails to families: outbox, retries, SMTP or simulated delivery
   src/main/java/.../report     Bridge: reports and their PDF, HTML and CSV renderers
   src/main/java/.../security   JWT, roles and permissions, demo accounts
   src/main/java/.../web        REST controllers and request/response records
@@ -109,6 +115,7 @@ Errors come back as RFC 9457 problem-details JSON.
 | `POST` | `/api/matches/search` | `SEARCH_MATCHES` |
 | `GET` | `/api/cases`, `/api/cases/{id}` | `VIEW_DATA` |
 | `GET` | `/api/cases/{id}/export?format=PDF` (or `HTML`, `CSV`) | `EXPORT_REPORTS` |
+| `GET` | `/api/cases/{id}/emails` | `VIEW_DATA` |
 | `POST` | `/api/cases/{id}/siblings` | `FILE_REPORT` |
 | `POST` | `/api/cases/{id}/review-request` | `REQUEST_REVIEW` |
 | `POST` | `/api/cases/{id}/confirm` | `CONFIRM_MATCH` |
@@ -123,7 +130,8 @@ import data, confirm, reject, mark cases reunited, read the audit trail and expo
 
 Requirements: Java 21, Node 20+, Docker.
 
-**1. Database.** Starts Postgres 16 on host port **5433** (so it doesn't clash with a local Postgres on 5432):
+**1. Database.** Starts Postgres 16 on host port **5433** (so it doesn't clash with a local Postgres on 5432), and Mailpit, a test
+inbox for emails:
 
 ```bash
 docker compose up -d
@@ -149,6 +157,9 @@ cd backend
 ```
 
 The demo usernames are `admin`, `coordinator` and `volunteer`.
+
+Emails to families are simulated by default. To send them to the Mailpit test inbox instead, set
+`REUNITENET_EMAIL_DELIVERY=smtp` when starting the backend, and read them at http://localhost:8025.
 
 **3. Frontend** on http://localhost:5173:
 
@@ -193,6 +204,9 @@ docker build -t reunitenet-backend backend
 | `REUNITENET_SECURITY_DEMO_ADMIN_PASSWORD` | no | Creates the `admin` demo account |
 | `REUNITENET_SECURITY_DEMO_COORDINATOR_PASSWORD` | no | Creates the `coordinator` demo account |
 | `REUNITENET_SECURITY_DEMO_VOLUNTEER_PASSWORD` | no | Creates the `volunteer` demo account |
+| `REUNITENET_EMAIL_DELIVERY` | no | `simulated` (default) records emails without sending them; `smtp` really sends. Render's free tier blocks SMTP ports 25, 465 and 587. |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | with `smtp` | The mail server |
+| `REUNITENET_EMAIL_FROM` | no | Sender address. Default: `ReuniteNet <no-reply@reunitenet.com>`. |
 | `PORT` | no | Port to listen on. Render and Railway set it automatically. Default: `8080`. |
 
 Flyway runs the migrations automatically on startup, so a new empty database needs no manual setup.
@@ -211,4 +225,4 @@ Build command `npm run build`, output directory `dist`, root directory `frontend
 
 ## Roadmap
 
-Planned after v1: undo/redo command journal, and email and SMS notifications.
+Planned after v1: undo/redo command journal, and SMS notifications.

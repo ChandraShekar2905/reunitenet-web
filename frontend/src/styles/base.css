@@ -156,6 +156,10 @@ a { color: inherit; }
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
 .timeline li { display: grid; gap: 2px; padding-left: var(--space-md); border-left: 1px solid var(--color-hairline-strong); }
 
+/* ---------------------------------------------------------------- emails to the family */
+.timeline summary { cursor: pointer; }
+.email-body { white-space: pre-line; padding: var(--space-xs) 0 var(--space-sm); }
+
 /* ---------------------------------------------------------------- alerts: ruled rows, no boxes */
 .alert-list { list-style: none; margin: 0; padding: 0; }
 .alert-list li { display: grid; gap: 2px; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-hairline); }

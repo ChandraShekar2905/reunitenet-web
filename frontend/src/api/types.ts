@@ -152,6 +152,18 @@ export interface AlertView {
   message: string
 }
 
+/** An email the app wrote to a case's family. deliveredVia is "simulated" when nothing really left the app. */
+export interface FamilyEmailView {
+  id: number
+  recipient: string
+  subject: string
+  body: string
+  status: 'PENDING' | 'SENT' | 'FAILED'
+  deliveredVia: string | null
+  queuedAt: string
+  sentAt: string | null
+}
+
 export interface FacilityView {
   facilityId: string
   name: string
