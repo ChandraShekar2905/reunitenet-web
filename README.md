@@ -223,7 +223,3 @@ Use `/actuator/health` as the host's health check.
 | `VITE_CARTO_API_KEY` | Basemap key from [CARTO](https://carto.com/basemaps/apikey) (free for non-commercial use). Restrict it to the frontend's domain; CARTO requires a separate key for `localhost`. Without it the map tiles show a watermark. |
 
 Build command `npm run build`, output directory `dist`, root directory `frontend`.
-
-## Roadmap
-
-Planned after v1: undo/redo command journal, and SMS notifications.

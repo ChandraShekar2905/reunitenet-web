@@ -28,23 +28,28 @@ public class FamilyEmailListener {
         this.clock = clock;
     }
 
+    private record News(String subject, String text) { }
+
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void onStatusChanged(CaseStatusChanged change) {
         MissingPersonReport r = change.report();
         String name = r.profile().getFullName();
-        String news = switch (change.status()) {
-            // Never says where the person is: nobody has checked who filed the report.
-            case CONFIRMED -> "A match for " + name + " has been confirmed. Please contact the relief team to arrange the next steps.";
-            case REUNITED -> name + " has been reunited, and the case is now closed.";
+        // Never says where the person is: nobody has checked who filed the report.
+        // The subject leaves out the name too, because phones show subjects on the lock screen.
+        News news = switch (change.status()) {
+            case CONFIRMED -> new News("Match confirmed for " + change.caseId(),
+                    "A match for " + name + " has been confirmed. Please contact the relief team to arrange the next steps.");
+            case REUNITED -> new News("Reunited: " + change.caseId() + " is now closed",
+                    name + " has been reunited, and the case is now closed.");
             case OPEN, POSSIBLE_MATCH -> null;
         };
         if (news == null || r.reporterEmail().isEmpty()) return;
 
-        String body = "Hello " + r.reporterName() + ",\n\n" + news
+        String body = "Hello " + r.reporterName() + ",\n\n" + news.text()
                 + "\n\nYour case number is " + change.caseId() + ".\n\nReuniteNet relief operations";
         NotificationEntity email = notifications.save(NotificationEntity.email(change.caseId(), r.reporterEmail(),
-                "ReuniteNet update on " + change.caseId(), body, clock.instant()));
+                news.subject(), body, clock.instant()));
         events.publishEvent(new EmailQueued(email.getNotificationId()));
     }
 }

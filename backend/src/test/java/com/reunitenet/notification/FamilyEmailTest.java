@@ -121,7 +121,8 @@ class FamilyEmailTest {
         assertEquals(AISHA, sent.get(1).getRecipient());
         assertEquals("simulated", sent.get(1).getDeliveredVia());
         assertNotNull(sent.get(1).getSentAt());
-        verify(gateway, times(2)).send(eq(AISHA), eq("ReuniteNet update on " + id), any());
+        verify(gateway).send(eq(AISHA), eq("Match confirmed for " + id), any());
+        verify(gateway).send(eq(AISHA), eq("Reunited: " + id + " is now closed"), any());
     }
 
     @Test
@@ -250,7 +251,7 @@ class FamilyEmailTest {
                 .andExpect(jsonPath("$[0].status").value("SENT"))
                 .andExpect(jsonPath("$[0].deliveredVia").value("simulated"))
                 .andExpect(jsonPath("$[0].recipient").value(AISHA))
-                .andExpect(jsonPath("$[0].subject").value("ReuniteNet update on " + id));
+                .andExpect(jsonPath("$[0].subject").value("Match confirmed for " + id));
         mvc.perform(get("/api/cases/CASE-999999/emails").with(as(Role.VOLUNTEER))).andExpect(status().isNotFound());
         mvc.perform(get("/api/cases/" + id + "/emails").with(anonymous())).andExpect(status().isUnauthorized());
     }
