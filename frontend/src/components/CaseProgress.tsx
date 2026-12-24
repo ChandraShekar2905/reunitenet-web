@@ -7,13 +7,16 @@ const STEPS: { status: CaseStatus; label: string }[] = [
   { status: 'REUNITED', label: 'Reunited' },
 ]
 
-/** Where the case is in its lifecycle: the State pattern's four states, in order, with the current one marked. */
+/**
+ * Where the case is in its lifecycle: the State pattern's four states, in order, with the current one marked.
+ * Reached steps take their status's colour, the same as its dot elsewhere.
+ */
 export function CaseProgress({ status }: { status: CaseStatus }) {
   const current = STEPS.findIndex(s => s.status === status)
   return (
     <ol className="progress" aria-label="Case progress">
       {STEPS.map((s, i) => (
-        <li key={s.status} className={i <= current ? 'reached' : undefined} aria-current={i === current ? 'step' : undefined}>
+        <li key={s.status} className={i <= current ? `reached status-${s.status}` : undefined} aria-current={i === current ? 'step' : undefined}>
           {s.label}
         </li>
       ))}
