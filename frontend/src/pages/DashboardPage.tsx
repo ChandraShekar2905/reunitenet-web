@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { AlertView, CaseSummary } from '../api/types'
+import { useAuth } from '../auth/authContext'
+import { can } from '../auth/permissions'
 import { AlertList } from '../components/AlertList'
+import { DownloadButtons } from '../components/DownloadButtons'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { StatusMarker } from '../components/StatusMarker'
@@ -21,6 +24,7 @@ const FILTERS: { key: string; label: string; dot?: string; counted?: boolean; te
 
 /** Counts, new matches found by imports, then the cases, narrowed by status and by name or case number. */
 export function DashboardPage() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   // The filters live in the address (?status=open&q=maria), so refresh, Back and shared links keep them.
   const [params, setParams] = useSearchParams()
@@ -57,7 +61,8 @@ export function DashboardPage() {
 
   return (
     <div className="container page-body">
-      <PageHeader title="Cases">
+      <PageHeader title="Cases"
+                  actions={can(user, 'EXPORT_REPORTS') && <DownloadButtons path="/api/statistics/export" label="Download statistics" />}>
         <p className="page-lead">Every missing-person report, from filing to reunion.</p>
       </PageHeader>
 

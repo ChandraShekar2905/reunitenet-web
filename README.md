@@ -41,8 +41,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
   say where the person is, because nobody has checked who filed the report. On the live demo, sending is simulated.
 - **Audit trail.** Every import, report, search and decision is recorded with who did it, in which role, and when.
   Coordinators and administrators can read it.
-- **Report export.** Download a case summary or the audit trail as PDF, HTML or CSV. Each export is itself recorded in the
-  audit trail.
+- **Report export.** Download a case summary, the audit trail or the operation's statistics as PDF, HTML or CSV.
+  Each export is itself recorded in the audit trail.
 - **Facilities map.** Every facility on a Leaflet map with its current survivor count.
 
 ## Design patterns
@@ -62,7 +62,7 @@ and let Spring replace the ones that only existed to wire the desktop app togeth
 | **Observer** | `importer/DatasetImported` → `service/AutoRematchListener` | `ImportService` publishes an event and the listener re-matches active cases, so importing knows nothing about matching. It runs after the import commits, so a failed re-match never loses imported data. |
 | **Observer** | `notification/CaseStatusChanged` → `notification/FamilyEmailListener` | `CaseService` announces a new status and the listener writes the family's email, so case handling knows nothing about email. |
 | **Observer** | `audit/ActionPerformed` → `audit/AuditListener` | Services publish what a user did and the listener records it. It runs inside the action's own transaction, so an action and its audit entry are saved together or not at all. |
-| **Bridge** | `report/AbstractReport` (`CaseSummaryReport`, `AuditTrailReport`) → `report/ReportRendererAPI` (`PdfReportRenderer`, `HtmlReportRenderer`, `CsvReportRenderer`) | What a report says and which file format it becomes vary independently, so a new format works for every report and a new report comes in every format. |
+| **Bridge** | `report/AbstractReport` (`CaseSummaryReport`, `AuditTrailReport`, `OperationStatisticsReport`) → `report/ReportRendererAPI` (`PdfReportRenderer`, `HtmlReportRenderer`, `CsvReportRenderer`) | What a report says and which file format it becomes vary independently, so a new format works for every report and a new report comes in every format. |
 | **Adapter** | `notification/EmailGatewayAPI` → `SmtpEmailGateway`, `SimulatedEmailGateway` | Wraps Spring's `JavaMailSender` behind the app's own interface. A setting picks the real or the simulated one at startup. |
 
 **Replaced by Spring:**
