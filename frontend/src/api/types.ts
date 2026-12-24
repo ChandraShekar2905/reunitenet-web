@@ -40,6 +40,8 @@ export interface CandidateView {
   fullName: string
   age: number | null
   gender: string
+  lastKnownLocation: string | null
+  description: string | null
   facilityId: string
   facilityName: string
   incidentId: string | null

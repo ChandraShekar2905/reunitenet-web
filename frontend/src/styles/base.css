@@ -269,10 +269,46 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .facts { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-xs) var(--space-md); font-size: 15px; }
 .facts dt { color: var(--color-ink-muted); font-size: 13px; }
 .facts dd { margin: 0; }
-.candidate { padding: var(--space-lg) 0; border-bottom: 1px solid var(--color-hairline); display: grid; gap: var(--space-sm); }
-.candidate.chosen { background: var(--color-surface-card); padding-left: var(--space-md); padding-right: var(--space-md); border-radius: var(--radius-md); }
+.candidates { container: candidates / inline-size; }
+.candidate { border-bottom: 1px solid var(--color-hairline); }
+.candidate.chosen { background: var(--color-surface-card); padding: 0 var(--space-md); border-radius: var(--radius-md); }
+.candidate summary { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) 0; cursor: pointer; list-style: none; }
+.candidate summary::-webkit-details-marker { display: none; }
+.candidate summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0; transform: rotate(45deg);
+  border: solid var(--color-ink-muted); border-width: 0 1.5px 1.5px 0; }
+.candidate[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.candidate summary:hover .title-sm { text-decoration: underline; text-underline-offset: 3px; }
+.candidate-who { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.candidate-body { display: grid; gap: var(--space-md); padding-bottom: var(--space-lg); }
 .score-big { font: 500 26px/31px var(--font-mono); }
-.breakdown { display: grid; grid-template-columns: 170px 1fr 44px; gap: 6px var(--space-sm); align-items: center; font-size: 13px; }
+
+/* What the family reported beside what the facility recorded; stacked when the column is narrow */
+.compare { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.compare th, .compare td { padding: var(--space-xs) var(--space-md) var(--space-xs) 0; text-align: left; vertical-align: top;
+  border-top: 1px solid var(--color-hairline); overflow-wrap: anywhere; }
+.compare thead th { font: 400 13px/20px var(--font-mono); letter-spacing: 0.13px; text-transform: uppercase; color: var(--color-ink-muted); }
+.compare tbody th { font-size: 13px; font-weight: 400; color: var(--color-ink-muted); }
+.compare th:first-child { width: 112px; }
+.compare th:last-child { width: 148px; }
+.compare .compare-score { padding-right: 0; font-size: 13px; }
+.score { display: grid; grid-template-columns: 1fr 44px; gap: var(--space-xs); align-items: center; }
+.score .num { text-align: right; }
+@container candidates (max-width: 600px) {
+  .compare, .compare tbody { display: block; }
+  .compare thead { display: none; }
+  .compare tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xxs) var(--space-md);
+    padding: var(--space-sm) 0; border-top: 1px solid var(--color-hairline); }
+  .compare tbody th, .compare td { width: auto; padding: 0; border: 0; }
+  .compare tbody th { font-weight: 600; color: var(--color-ink); }
+  .compare .compare-score { grid-row: 1; grid-column: 2; }
+  .compare td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; line-height: 20px; color: var(--color-ink-muted); }
+}
+
+/* ---------------------------------------------------------------- dialog: asks before a final action */
+.dialog { width: min(480px, calc(100vw - 2 * var(--space-md))); padding: var(--space-lg); color: var(--color-ink);
+  background: var(--color-canvas); border: 1px solid var(--color-hairline-strong); border-radius: var(--radius-xl); overflow-wrap: anywhere; }
+.dialog::backdrop { background: rgb(20 20 19 / 0.45); }
+.dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
 .bar { height: 6px; background: var(--color-surface-strong); border-radius: var(--radius-full); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--color-charcoal); }
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }

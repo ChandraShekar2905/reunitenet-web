@@ -134,6 +134,8 @@ class CaseFlowTest {
         getAs("/api/cases/" + caseId)
                 .andExpect(jsonPath("$.status").value("POSSIBLE_MATCH"))
                 .andExpect(jsonPath("$.candidates[0].recordId").value("RC-0042"))
+                .andExpect(jsonPath("$.candidates[0].lastKnownLocation").value("Evacuated from Harrisburg, Houston"))
+                .andExpect(jsonPath("$.candidates[0].description").value(containsString("small scar on left hand")))
                 .andExpect(jsonPath("$.candidates[0].breakdown['Description']").value(1.0))
                 .andExpect(content().string(containsString(                     // strategy order survives JSONB
                         "\"breakdown\":{\"Phonetic Name\":0.95,\"Age Range (±3)\":1.0,\"Location\":0.7")))
