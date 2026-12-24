@@ -8,13 +8,19 @@ import com.reunitenet.persistence.AuditEntryEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import static com.reunitenet.TestData.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,7 +43,25 @@ class ReportRenderingTest {
         return text(new CaseSummaryReport(format.newRenderer(), caseOf(name), "Texas Gulf Coast", null));
     }
 
-    private static String text(AbstractReport r) { return new String(r.generate(), StandardCharsets.UTF_8); }
+    /** The file as text; a PDF is read back page by page, with line breaks turned into spaces. */
+    private static String text(AbstractReport r) {
+        byte[] file = r.generate();
+        return isPdf(file) ? String.join(" ", pdfPages(file)) : new String(file, StandardCharsets.UTF_8);
+    }
+
+    private static boolean isPdf(byte[] file) { return new String(file, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-"); }
+
+    private static List<String> pdfPages(byte[] file) {
+        try (PdfReader reader = new PdfReader(file)) {
+            PdfTextExtractor extractor = new PdfTextExtractor(reader);
+            List<String> pages = new ArrayList<>();
+            for (int i = 1; i <= reader.getNumberOfPages(); i++)
+                pages.add(extractor.getTextFromPage(i).replaceAll("\\s+", " "));
+            return pages;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     @ParameterizedTest
     @EnumSource(ReportFormat.class)
@@ -68,6 +92,25 @@ class ReportRenderingTest {
         ReportRendererAPI csv = ReportFormat.CSV.newRenderer();
         csv.table(List.of("+1 713 555-0142", "+1+cmd|x", "@SUM(A1)", "-"), List.of());
         assertEquals("\uFEFF+1 713 555-0142,'+1+cmd|x,'@SUM(A1),-\r\n", new String(csv.finish(), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void longPdfTablesContinueOnNewPagesWithTheirHeader() {
+        List<AuditEntryEntity> many = IntStream.rangeClosed(1, 120)
+                .mapToObj(i -> new AuditEntryEntity(NOW, "volunteer", "VOLUNTEER", null, "Action " + i)).toList();
+        List<String> pages = pdfPages(new AuditTrailReport(ReportFormat.PDF.newRenderer(), many, 120, NOW).generate());
+        assertTrue(pages.size() > 1);
+        for (int i = 0; i < pages.size(); i++) {
+            assertTrue(pages.get(i).contains("Time User Role Case Action"), pages.get(i));
+            assertTrue(pages.get(i).contains("Page " + (i + 1)));
+        }
+        assertTrue(pages.getLast().contains("Action 120"));
+    }
+
+    @Test
+    void pdfPrintsAccentsAndCyrillicAndMarksWhatItCannotPrint() {
+        String pdf = summary("Zoë Łukasz Олена 李", ReportFormat.PDF);
+        assertTrue(pdf.contains("Zoë Łukasz Олена ?"), pdf);
     }
 
     @Test

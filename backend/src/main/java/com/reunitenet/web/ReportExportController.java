@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** File downloads: ?format=CSV or HTML. */
+/** File downloads: ?format=CSV, HTML or PDF. */
 @RestController
 public class ReportExportController {
     private final ReportExportService exports;

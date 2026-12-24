@@ -31,5 +31,8 @@ USER app
 # Hosts like Render and Railway pass the port in $PORT; server.port reads it (default 8080).
 EXPOSE 8080
 
-# Size the heap from the container's memory limit, not the host's.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+# Tuned for a 512 MB container. Spring needs about 200 MB outside the heap (classes, compiled code,
+# threads), so the heap gets 35% of the container's limit; at 50% and above, simultaneous PDF exports
+# got the process killed. glibc's per-thread memory pools are capped because they add to that too.
+ENV MALLOC_ARENA_MAX=2
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=35", "-jar", "app.jar"]

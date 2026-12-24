@@ -11,7 +11,8 @@ import java.util.function.Supplier;
  */
 public enum ReportFormat {
     CSV("csv", new MediaType("text", "csv", StandardCharsets.UTF_8), CsvReportRenderer::new),
-    HTML("html", new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8), HtmlReportRenderer::new);
+    HTML("html", new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8), HtmlReportRenderer::new),
+    PDF("pdf", MediaType.APPLICATION_PDF, PdfReportRenderer::new);
 
     private final String extension;
     private final MediaType mediaType;

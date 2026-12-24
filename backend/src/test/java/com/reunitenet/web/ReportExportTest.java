@@ -50,8 +50,11 @@ class ReportExportTest {
         getAs(Role.COORDINATOR, "/api/cases/" + c + "/export?format=HTML")
                 .andExpect(content().contentType("text/html;charset=UTF-8"))
                 .andExpect(content().string(startsWith("<!DOCTYPE html>")));
+        getAs(Role.COORDINATOR, "/api/cases/" + c + "/export?format=PDF")
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(content().string(startsWith("%PDF-")));
         getAs(Role.ADMIN, "/api/audit")
-                .andExpect(jsonPath("$.entries[0].description").value("Export case summary of " + c + " (HTML)"))
+                .andExpect(jsonPath("$.entries[0].description").value("Export case summary of " + c + " (PDF)"))
                 .andExpect(jsonPath("$.entries[1].caseId").value(c));
     }
 
