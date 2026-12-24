@@ -2,6 +2,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { Footer } from './Footer'
+import { Menu } from './Menu'
+import { ToastProvider } from './ToastProvider'
 import { Wordmark } from './Wordmark'
 
 /** Header, page content and footer for every signed-in page. The menu holds places; filing a report is an action. */
@@ -23,7 +25,6 @@ export function AppShell() {
             {can(user, 'VIEW_AUDIT') && <NavLink to="/audit" className="nav-link">Audit</NavLink>}
           </nav>
           <div className="nav-account">
-            <span className="nav-user caption muted">{user?.fullName} · {user?.roleLabel}</span>
             {can(user, 'FILE_REPORT') && pathname !== '/reports/new' && (
               <Link to="/reports/new" className={`btn nav-action ${pageHasPrimary ? 'btn-secondary' : 'btn-primary'}`}>
                 <svg className="nav-action-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -32,14 +33,28 @@ export function AppShell() {
                 File a report
               </Link>
             )}
-            <button type="button" className="btn btn-small btn-quiet" onClick={logout}>Sign out</button>
+            {user && (
+              <Menu className="avatar" label={initials(user.fullName)} ariaLabel={`Account: ${user.fullName}, ${user.roleLabel}`}>
+                <div className="menu-head">
+                  <strong className="body-sm">{user.fullName}</strong>
+                  <span className="caption muted">{user.roleLabel}</span>
+                </div>
+                <button type="button" className="menu-item" onClick={logout}>Sign out</button>
+              </Menu>
+            )}
           </div>
         </div>
       </header>
       <main className="page-main">
-        <Outlet />
+        <ToastProvider><Outlet /></ToastProvider>
       </main>
       <Footer slim />
     </div>
   )
+}
+
+/** "Jordan Rivera" → "JR": the first and last name's first letters. */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  return [parts[0], ...(parts.length > 1 ? [parts[parts.length - 1]] : [])].map(p => [...p][0]?.toUpperCase() ?? '').join('')
 }

@@ -53,8 +53,6 @@ a { color: inherit; }
 .btn-secondary, .btn-small { background: var(--color-surface-strong); color: var(--color-charcoal); border-color: var(--color-hairline); }
 .btn-secondary:hover:not(:disabled), .btn-small:hover:not(:disabled) { background: var(--color-hairline); border-color: var(--color-hairline-strong); }
 .btn-small { height: var(--pill-height); padding: 0 14px; border-radius: var(--radius-sm); font-size: 13px; }
-.btn-quiet { background: transparent; border-color: transparent; color: var(--color-ink-muted); }
-.btn-quiet:hover:not(:disabled) { background: var(--color-surface-strong); border-color: transparent; color: var(--color-ink); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn-wide { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .btn, .segment span, .nav-link, .stat, .file-drop { transition: none; } .btn:active:not(:disabled) { transform: none; } }
@@ -121,18 +119,15 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .nav-link:hover { color: var(--color-ink); }
 .nav-link[aria-current="page"] { color: var(--color-ink); font-weight: 500; border-bottom-color: var(--color-ink); }
 .nav-account { display: flex; align-items: center; gap: var(--space-xs); margin-left: auto; }
-.nav-user { margin-right: var(--space-xs); }
-/* Too narrow for one line: the links move to a row of their own. On phones the name is left out too. */
+/* Too narrow for one line: the links move to a row of their own. */
 @media (max-width: 1023px) {
   .app-header .nav-bar { flex-wrap: wrap; padding-top: var(--space-md); }
   .nav-links { order: 1; width: 100%; height: 40px; }
 }
 .nav-action { padding: 0 var(--space-md); }
 @media (max-width: 767px) {
-  .nav-user, .nav-action-icon { display: none; }
+  .nav-action-icon { display: none; }
   .nav-action { padding: 0 var(--space-sm); font-size: 14px; }
-  .nav-account { gap: var(--space-xxs); }
-  .nav-account .btn-quiet { padding: 0 6px; }
 }
 .wordmark { font-weight: 700; font-size: 21px; letter-spacing: -0.2px; text-decoration: none; }
 .wordmark .serif { font-family: var(--font-serif); font-weight: 500; }
@@ -202,7 +197,7 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 
 .table .right { text-align: right; }
 .case-table td:nth-child(5), .case-table th:nth-child(5) { padding-right: var(--space-xxl); }
-.case-table .case-id { white-space: nowrap; }
+.case-table .case-id, .case-table .case-updated { white-space: nowrap; }
 .case-table a { text-decoration: none; font-weight: 500; }
 /* On phones each case is two lines: name and status, then number, candidates and best score */
 @media (max-width: 767px) {
@@ -213,9 +208,8 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
   .case-table tr td, .case-table tr td:nth-child(5) { padding: 0; border: 0; }
   .case-table .case-name { order: -2; flex: 1 1 calc(100% - 136px); }   /* with the status, exactly one full line */
   .case-table .case-status { order: -1; flex: 0 0 120px; text-align: right; }
-  .case-table td[data-label], .case-table .case-id { color: var(--color-ink-muted); }
+  .case-table td[data-label], .case-table .case-id { font-size: 13px; color: var(--color-ink-muted); }
   .case-table td[data-label]::before { content: attr(data-label) " "; font-family: var(--font-sans); }
-  .case-table .case-review:empty { display: none; }
 }
 
 /* Other tables on phones: the main cell (and maybe one at its side) first, the rest as small print under it */
@@ -252,6 +246,7 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .status-REUNITED { --dot: var(--status-reunited); }
 .tag { font: 400 11px/18px var(--font-mono); text-transform: uppercase; letter-spacing: 0.4px; padding: 0 6px;
   border: 1px solid var(--color-hairline-strong); border-radius: var(--radius-xs); color: var(--color-charcoal); }
+.tag-strong { background: var(--color-surface-strong); }
 
 /* ---------------------------------------------------------------- forms, more */
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); }
@@ -303,6 +298,32 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
   .compare .compare-score { grid-row: 1; grid-column: 2; }
   .compare td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; line-height: 20px; color: var(--color-ink-muted); }
 }
+
+/* ---------------------------------------------------------------- menus: a button and the panel under it */
+.menu { position: relative; }
+.menu-panel { position: absolute; z-index: 1100; top: calc(100% + 6px); right: 0; width: max-content; min-width: 176px; max-width: 280px;   /* above the map's controls */
+  padding: var(--space-xxs); background: var(--color-canvas); border: 1px solid var(--color-hairline-strong); border-radius: var(--radius-lg); }
+.menu-head { display: grid; padding: var(--space-xs) var(--space-sm) var(--space-sm); margin-bottom: var(--space-xxs);
+  border-bottom: 1px solid var(--color-hairline); overflow-wrap: anywhere; }
+.menu-item { display: block; width: 100%; padding: var(--space-xs) var(--space-sm); text-align: left; font-size: 15px; line-height: 20px;
+  background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+.menu-item strong { font-weight: 500; }
+.menu-item:hover:not(:disabled) { background: var(--color-surface-strong); }
+.btn-menu { padding: 0 var(--space-md); }
+.btn-menu::after { content: ""; width: 6px; height: 6px; margin-top: -3px; transform: rotate(45deg); border: solid currentColor; border-width: 0 1.5px 1.5px 0; }
+.avatar { width: var(--control-height); height: var(--control-height); padding: 0; border-radius: 50%; cursor: pointer;
+  background: var(--color-surface-strong); border: 1px solid var(--color-hairline-strong); font-size: 13px; font-weight: 600; }
+.avatar:hover, .avatar[aria-expanded="true"] { background: var(--color-hairline); }
+.menu-panel.to-right { right: auto; left: 0; }
+
+/* ---------------------------------------------------------------- success message, bottom centre */
+.toast-area { position: fixed; z-index: 1200; inset: auto 0 var(--space-lg); display: grid; justify-items: center; padding: 0 var(--space-md); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: var(--space-sm); max-width: 100%; padding: 10px var(--space-xs) 10px var(--space-md); pointer-events: auto;
+  background: var(--color-surface-dark); color: var(--color-on-primary); border-radius: var(--radius-md); font-size: 15px; line-height: 20px;
+  overflow-wrap: anywhere; animation: appear 160ms; }
+.toast-close { flex: none; width: 28px; height: 28px; padding: 0; background: none; border: 0; border-radius: var(--radius-sm); font-size: 18px; line-height: 1; cursor: pointer; }
+.toast-close:hover { background: var(--color-hairline-dark); }
+.toast-close:focus-visible { outline-color: var(--color-on-primary); }
 
 /* ---------------------------------------------------------------- dialog: asks before a final action */
 .dialog { width: min(480px, calc(100vw - 2 * var(--space-md))); padding: var(--space-lg); color: var(--color-ink);

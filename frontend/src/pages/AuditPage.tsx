@@ -4,7 +4,7 @@ import { ApiError, api } from '../api/client'
 import type { AuditPageResponse } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
-import { DownloadButtons } from '../components/DownloadButtons'
+import { DownloadMenu } from '../components/DownloadMenu'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { formatDateTime, plural, roleLabel } from '../format'
@@ -15,7 +15,7 @@ export function AuditPage() {
   return (
     <div className="container page-body">
       <PageHeader title="Audit trail"
-                  actions={can(user, 'EXPORT_REPORTS') && <DownloadButtons path="/api/audit/export" label="Download" />}>
+                  actions={can(user, 'EXPORT_REPORTS') && <DownloadMenu path="/api/audit/export" label="Download" />}>
         <p className="page-lead">Every import, report, search and decision, with who made it and when.</p>
       </PageHeader>
       {can(user, 'VIEW_AUDIT') ? <AuditTable />

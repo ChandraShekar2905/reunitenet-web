@@ -5,11 +5,11 @@ import type { AlertView, CaseSummary } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { AlertList } from '../components/AlertList'
-import { DownloadButtons } from '../components/DownloadButtons'
+import { DownloadMenu } from '../components/DownloadMenu'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { StatusMarker } from '../components/StatusMarker'
-import { plural } from '../format'
+import { formatAgo, formatDateTime, plural } from '../format'
 
 const ALERTS_SHOWN = 5
 
@@ -21,6 +21,15 @@ const FILTERS: { key: string; label: string; dot?: string; counted?: boolean; te
   { key: 'confirmed', label: 'Confirmed', dot: 'CONFIRMED', test: c => c.status === 'CONFIRMED' },
   { key: 'reunited', label: 'Reunited', dot: 'REUNITED', counted: true, test: c => c.status === 'REUNITED' },
 ]
+
+/** Lower comes first: a requested review, then cases to decide on, to search for, to close, and the finished ones. */
+const attention = (c: CaseSummary) => c.awaitingReview ? 0
+  : { POSSIBLE_MATCH: 1, OPEN: 2, CONFIRMED: 3, REUNITED: 4 }[c.status]
+
+/** What needs someone first; within that priority cases, then the latest change. ISO times sort as text. */
+const byAttention = (a: CaseSummary, b: CaseSummary) => attention(a) - attention(b)
+  || Number(b.priority) - Number(a.priority)
+  || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')
 
 /** Counts, new matches found by imports, then the cases, narrowed by status and by name or case number. */
 export function DashboardPage() {
@@ -55,14 +64,14 @@ export function DashboardPage() {
 
   const wanted = query.trim().toLowerCase()
   const shown = cases?.filter(c => (!filter || filter.test(c))
-    && (c.fullName.toLowerCase().includes(wanted) || c.caseId.toLowerCase().includes(wanted))) ?? []
+    && (c.fullName.toLowerCase().includes(wanted) || c.caseId.toLowerCase().includes(wanted))).sort(byAttention) ?? []
   const narrowed = !!filter || wanted !== ''
   const fromList = { list: params.toString() }      // lets the case page's back link return to this same view
 
   return (
     <div className="container page-body">
       <PageHeader title="Cases"
-                  actions={can(user, 'EXPORT_REPORTS') && <DownloadButtons path="/api/statistics/export" label="Download statistics" />}>
+                  actions={can(user, 'EXPORT_REPORTS') && <DownloadMenu path="/api/statistics/export" label="Download statistics" />}>
         <p className="page-lead">Every missing-person report, from filing to reunion.</p>
       </PageHeader>
 
@@ -99,6 +108,7 @@ export function DashboardPage() {
                 {narrowed ? `${shown.length} of ${plural(cases.length, 'case')}` : plural(cases.length, 'case')}
               </span>
             )}
+            {shown.length > 1 && <span className="caption muted">Needs attention first</span>}
           </div>
           <div className="filters">
             <input type="search" className="input" aria-label="Search by name or case ID" placeholder="Name or case ID"
@@ -124,7 +134,7 @@ export function DashboardPage() {
         {shown.length > 0 && (
           <table className="table case-table">
             <thead>
-              <tr><th>Case</th><th>Missing person</th><th>Status</th><th className="right">Candidates</th><th className="right">Best score</th><th>Review</th></tr>
+              <tr><th>Case</th><th>Missing person</th><th>Status</th><th className="right">Candidates</th><th className="right">Best score</th><th>Updated</th></tr>
             </thead>
             <tbody>
               {shown.map(c => (
@@ -135,12 +145,15 @@ export function DashboardPage() {
                       {/* The row is clickable too; without stopPropagation one click would open the case twice */}
                       <Link to={`/cases/${c.caseId}`} state={fromList} onClick={e => e.stopPropagation()}>{c.fullName}</Link>
                       {c.priority && <span className="tag">Priority</span>}
+                      {c.awaitingReview && <span className="tag tag-strong">Review requested</span>}
                     </div>
                   </td>
                   <td className="case-status"><StatusMarker status={c.status} label={c.statusLabel} /></td>
                   <td className="num right" data-label="Candidates">{c.candidates}</td>
                   <td className="num right" data-label="Best">{c.bestScorePercent === null ? '—' : `${c.bestScorePercent}%`}</td>
-                  <td className="caption case-review">{c.awaitingReview ? 'Requested' : ''}</td>
+                  <td className="caption case-updated" data-label="Updated" title={c.updatedAt ? formatDateTime(c.updatedAt) : undefined}>
+                    {c.updatedAt ? formatAgo(c.updatedAt) : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>

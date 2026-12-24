@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { ApiError, download } from '../api/client'
+import { Menu } from './Menu'
 
-const FORMATS = ['PDF', 'HTML', 'CSV'] as const
-type Format = typeof FORMATS[number]
+type Format = 'PDF' | 'HTML' | 'CSV'
+const FORMATS: { format: Format; use: string }[] = [
+  { format: 'PDF', use: 'to print or send' },
+  { format: 'HTML', use: 'to open in a browser' },
+  { format: 'CSV', use: 'for spreadsheets' },
+]
 
 /**
- * "Download: PDF HTML CSV" for one report. `path` is the export endpoint without its ?format=.
+ * One "Download" button that offers a report in its three formats. `path` is the export endpoint without its ?format=.
  * Callers show it only to users who may export.
  */
-export function DownloadButtons({ path, label }: { path: string; label: string }) {
+export function DownloadMenu({ path, label }: { path: string; label: string }) {
   const [pending, setPending] = useState<Format | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -27,14 +32,14 @@ export function DownloadButtons({ path, label }: { path: string; label: string }
 
   return (
     <div className="stack" style={{ gap: 'var(--space-xs)' }}>
-      <div className="row" role="group" aria-label={label} style={{ gap: 'var(--space-xs)' }}>
-        <span className="caption muted">{label}</span>
-        {FORMATS.map(f => (
-          <button key={f} type="button" className="btn btn-small" disabled={pending !== null} onClick={() => save(f)}>
-            {pending === f ? 'Preparing…' : f}
+      <Menu className="btn btn-secondary btn-menu" label={pending ? 'Preparing…' : label}>
+        {FORMATS.map(({ format, use }) => (
+          <button key={format} type="button" className="menu-item" disabled={pending !== null} onClick={() => save(format)}>
+            <strong>{format}</strong> <span className="muted">{use}</span>
           </button>
         ))}
-      </div>
+      </Menu>
+      <span className="visually-hidden" role="status">{pending && `Preparing the ${pending} file`}</span>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
     </div>
   )

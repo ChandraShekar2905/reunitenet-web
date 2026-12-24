@@ -221,9 +221,11 @@ class CaseFlowTest {
         String second = fileMohammad();
         searchFor(second);
         flushAndClear();
+        String newest = JsonPath.read(getAs("/api/cases/" + second).andReturn().getResponse().getContentAsString(), "$.history[-1].at");
         getAs("/api/cases")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.caseId == '" + first + "')].candidates").value(contains(0)))
-                .andExpect(jsonPath("$[?(@.caseId == '" + second + "')].bestScorePercent").value(contains(94)));
+                .andExpect(jsonPath("$[?(@.caseId == '" + second + "')].bestScorePercent").value(contains(94)))
+                .andExpect(jsonPath("$[?(@.caseId == '" + second + "')].updatedAt").value(contains(newest)));
     }
 }

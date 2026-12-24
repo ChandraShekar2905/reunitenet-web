@@ -33,6 +33,7 @@ export interface CaseSummary {
   candidates: number
   bestScorePercent: number | null
   awaitingReview: boolean
+  updatedAt: string | null
 }
 
 export interface CandidateView {

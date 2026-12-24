@@ -8,12 +8,13 @@ import { AddSiblingForm } from '../components/AddSiblingForm'
 import { Candidate } from '../components/Candidate'
 import { CaseProgress } from '../components/CaseProgress'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { DownloadButtons } from '../components/DownloadButtons'
+import { DownloadMenu } from '../components/DownloadMenu'
 import { FamilyEmails } from '../components/FamilyEmails'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
 import { StatusMarker } from '../components/StatusMarker'
+import { useToast } from '../components/toastContext'
 import { formatDateTime, genderLabel, plural } from '../format'
 
 const MODES: { value: SearchMode; label: string }[] = [
@@ -42,6 +43,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
   const list = (useLocation().state as { list?: string } | null)?.list      // the list's filters, when we came from it
   const backLink = <Link to={list ? `/?${list}` : '/'} className="back-link">← All cases</Link>
   const { user } = useAuth()
+  const toast = useToast()
   const [c, setCase] = useState<CaseResponse | null>(null)
   const [reference, setReference] = useState<ReferenceData | null>(null)
   const [search, setSearch] = useState<SearchResponse | null>(null)
@@ -60,19 +62,20 @@ function CaseDetail({ caseId }: { caseId: string }) {
   }, [caseId])
 
   /** Runs one action, then shows the case as the server now has it. A failed action leaves its dialog open. */
-  const act = useCallback(async (action: () => Promise<unknown>) => {
+  const act = useCallback(async (action: () => Promise<unknown>, done?: string) => {
     setBusy(true)
     setError(null)
     try {
       await action()
       setCase(await api<CaseResponse>(`/api/cases/${caseId}`))
       setPending(null)
+      if (done) toast(done)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong.')
     } finally {
       setBusy(false)
     }
-  }, [caseId])
+  }, [caseId, toast])
 
   if (!c) {
     return (
@@ -107,7 +110,8 @@ function CaseDetail({ caseId }: { caseId: string }) {
     })
     setSearching(false)
   }
-  const post = (path: string, body?: unknown) => () => act(() => api(`/api/cases/${caseId}/${path}`, { method: 'POST', body }))
+  const post = (path: string, done: string, body?: unknown) => () =>
+    act(() => api(`/api/cases/${caseId}/${path}`, { method: 'POST', body }), done)
   const ask = (action: Pending) => () => { setError(null); setPending(action) }
   const closeDialog = () => { setError(null); setPending(null) }
   const dialog = { busy, error, onCancel: closeDialog }
@@ -118,7 +122,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
                   title={<>{r.fullName} <StatusMarker status={c.status} label={c.statusLabel} />{c.priority && <span className="tag">Priority</span>}</>}
                   actions={
                     <>
-                      {can(user, 'EXPORT_REPORTS') && <DownloadButtons path={`/api/cases/${caseId}/export`} label="Download" />}
+                      {can(user, 'EXPORT_REPORTS') && <DownloadMenu path={`/api/cases/${caseId}/export`} label="Download" />}
                       {c.status === 'CONFIRMED' && can(user, 'MARK_REUNITED') && (
                         <button type="button" className="btn btn-primary" disabled={busy} onClick={ask({ kind: 'reunite' })}>Mark reunited</button>
                       )}
@@ -192,7 +196,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
                            )}
                            {can(user, 'REQUEST_REVIEW') && m.recordId !== c.reviewRequest?.recordId && (
                              <button type="button" className={actionClass(m.recordId === mainCandidate && !can(user, 'CONFIRM_MATCH'))} disabled={busy}
-                                     onClick={post('review-request', { recordId: m.recordId })}>Request review</button>
+                                     onClick={post('review-request', 'Review requested. A coordinator will decide.', { recordId: m.recordId })}>Request review</button>
                            )}
                          </>
                        )} />
@@ -220,7 +224,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
           </div>
           {addingSibling && (
             <AddSiblingForm original={c} regionName={regionName} incidentName={incidentName}
-                            onFiled={sibling => navigate(`/cases/${sibling.caseId}`)}
+                            onFiled={sibling => { toast(`Report filed as ${sibling.caseId}.`); navigate(`/cases/${sibling.caseId}`) }}
                             onCancel={() => setAddingSibling(false)} />
           )}
           <FamilyEmails caseId={caseId} status={c.status} hasAddress={!!r.reporterEmail} />
@@ -240,7 +244,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
 
       {pending?.kind === 'confirm' && (
         <ConfirmDialog {...dialog} title="Confirm this match?" confirmLabel="Confirm match"
-                       onConfirm={post('confirm', { recordId: pending.candidate.recordId })}>
+                       onConfirm={post('confirm', `Match confirmed for ${r.fullName}.`, { recordId: pending.candidate.recordId })}>
           <p><strong>{r.fullName}</strong> will be matched with <strong>{pending.candidate.fullName}</strong> at{' '}
             {pending.candidate.facilityName} ({pending.candidate.scorePercent}%).</p>
           <p className="body-sm muted">{familyNews(r)} This cannot be undone.</p>
@@ -248,13 +252,14 @@ function CaseDetail({ caseId }: { caseId: string }) {
       )}
       {pending?.kind === 'reject' && (
         <ConfirmDialog {...dialog} title={`Reject ${plural(c.candidates.length, 'candidate')}?`} confirmLabel="Reject all"
-                       onConfirm={post('reject')}>
+                       onConfirm={post('reject', 'Candidates rejected. The case is open again.')}>
           <p>The list is cleared and the case goes back to Open.</p>
           <p className="body-sm muted">You can search again later, but the same people may come up.</p>
         </ConfirmDialog>
       )}
       {pending?.kind === 'reunite' && (
-        <ConfirmDialog {...dialog} title={`Mark ${r.fullName} reunited?`} confirmLabel="Mark reunited" onConfirm={post('reunite')}>
+        <ConfirmDialog {...dialog} title={`Mark ${r.fullName} reunited?`} confirmLabel="Mark reunited" 
+                       onConfirm={post('reunite', `${r.fullName} is reunited. The case is closed.`)}>
           <p>Do this once the family is together. It closes the case.</p>
           <p className="body-sm muted">{familyNews(r)} This cannot be undone.</p>
         </ConfirmDialog>

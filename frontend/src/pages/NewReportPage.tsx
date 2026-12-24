@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { CaseResponse, FileReportRequest, ReferenceData } from '../api/types'
 import { PageHeader } from '../components/PageHeader'
+import { useToast } from '../components/toastContext'
 
 const EMPTY = {
   fullName: '', age: '', gender: '', lastKnownLocation: '', description: '', lastSeenRegionId: '', incidentId: '',
@@ -25,6 +26,7 @@ function toRequest(f: Form): FileReportRequest {
 /** A family member reports someone missing; filing opens a case and goes straight to it. */
 export function NewReportPage() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [form, setForm] = useState<Form>(EMPTY)
   const [reference, setReference] = useState<ReferenceData | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -43,6 +45,7 @@ export function NewReportPage() {
     setError(null)
     try {
       const created = await api<CaseResponse>('/api/reports', { method: 'POST', body: toRequest(form) })
+      toast(`Report filed as ${created.caseId}.`)
       navigate(`/cases/${created.caseId}`)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not file the report.')
