@@ -37,6 +37,8 @@ public class NotificationEntity {
     private String deliveredVia;
     private Instant sentAt;
     private String error;
+    private int attempts;
+    private Instant nextAttemptAt;                // null once it is sent or given up
 
     protected NotificationEntity() { }
 
@@ -59,6 +61,7 @@ public class NotificationEntity {
         n.subject = subject;
         n.message = body;
         n.loggedAt = at;
+        n.nextAttemptAt = at;
         return n;
     }
 
@@ -67,12 +70,20 @@ public class NotificationEntity {
         deliveredVia = via;
         sentAt = at;
         error = null;
+        nextAttemptAt = null;
+    }
+
+    /** This attempt failed, but another will follow: it stays PENDING. */
+    public void retryAt(Instant at, String reason) {
+        nextAttemptAt = at;
+        error = reason;
     }
 
     public void markFailed(String via, String reason) {
         status = Status.FAILED;
         deliveredVia = via;
         error = reason;
+        nextAttemptAt = null;
     }
 
     public Long getNotificationId() { return notificationId; }
@@ -85,4 +96,5 @@ public class NotificationEntity {
     public String getDeliveredVia() { return deliveredVia; }
     public Instant getSentAt()      { return sentAt; }
     public String getError()        { return error; }
+    public int getAttempts()        { return attempts; }
 }

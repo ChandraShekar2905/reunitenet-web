@@ -26,6 +26,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static com.reunitenet.TestData.as;
@@ -56,16 +58,18 @@ class FamilyEmailTest {
     private final ImportService imports;
     private final CaseService cases;
     private final FamilyEmailService emails;
+    private final EmailSender sender;
     private final TransactionTemplate tx;
     private final MockMvc mvc;
     private final JdbcTemplate jdbc;
 
     @Autowired
-    FamilyEmailTest(ImportService imports, CaseService cases, FamilyEmailService emails, TransactionTemplate tx,
-                    MockMvc mvc, JdbcTemplate jdbc) {
+    FamilyEmailTest(ImportService imports, CaseService cases, FamilyEmailService emails, EmailSender sender,
+                    TransactionTemplate tx, MockMvc mvc, JdbcTemplate jdbc) {
         this.imports = imports;
         this.cases = cases;
         this.emails = emails;
+        this.sender = sender;
         this.tx = tx;
         this.mvc = mvc;
         this.jdbc = jdbc;
@@ -137,14 +141,74 @@ class FamilyEmailTest {
         assertEquals(0, count("true"));
     }
 
+    /** Puts the waiting e-mail's next attempt in the past, instead of waiting minutes. */
+    private void makeDue() { jdbc.update("UPDATE notification SET next_attempt_at = now() - interval '1 second' WHERE status = 'PENDING'"); }
+
+    private void awaitFailedAttempts(int n) {
+        await().atMost(Duration.ofSeconds(10)).until(() -> count("attempts = " + n + " AND error IS NOT NULL") == 1);
+    }
+
     @Test
-    void aFailedEmailIsRecordedAndTheCaseStaysConfirmed() {
+    void aFailedEmailIsTriedAgainWhenDue() {
+        doThrow(new IllegalStateException("mail server is down")).doCallRealMethod().when(gateway).send(any(), any(), any());
+        String id = caseWithCandidates(AISHA);
+        confirmBest(id);
+        awaitFailedAttempts(1);
+        assertEquals(CaseStatus.CONFIRMED, cases.get(id).getStatus());
+
+        sender.retryDue();                                                  // too early: a minute has not passed
+        assertEquals(1, count("status = 'PENDING' AND attempts = 1"));
+        makeDue();
+        sender.retryDue();
+        assertEquals(1, count("status = 'SENT' AND attempts = 2 AND error IS NULL"));
+    }
+
+    @Test
+    void itGivesUpAfterThreeAttempts() {
         doThrow(new IllegalStateException("mail server is down")).when(gateway).send(any(), any(), any());
         String id = caseWithCandidates(AISHA);
         confirmBest(id);
-        awaitCount(1, Status.FAILED);
-        assertEquals("mail server is down", emails.forCase(id).get(0).getError());
-        assertEquals(CaseStatus.CONFIRMED, cases.get(id).getStatus());
+        awaitFailedAttempts(1);
+        for (int i = 0; i < 4; i++) {
+            makeDue();
+            sender.retryDue();
+        }
+        NotificationEntity email = emails.forCase(id).get(0);
+        assertEquals(Status.FAILED, email.getStatus());
+        assertEquals("mail server is down", email.getError());
+        verify(gateway, times(3)).send(any(), any(), any());
+    }
+
+    @Test
+    void anEmailInterruptedByARestartIsPickedUpAgain() {
+        String id = caseWithCandidates(AISHA);
+        confirmBest(id);
+        awaitCount(1, Status.SENT);
+        jdbc.update("UPDATE notification SET status = 'PENDING', sent_at = NULL");       // as if the app had stopped halfway
+        makeDue();
+        sender.retryDue();
+        assertEquals(1, count("status = 'SENT' AND attempts = 2"));
+
+        jdbc.update("UPDATE notification SET status = 'PENDING', attempts = 3");         // ...and again in its last attempt
+        makeDue();
+        sender.retryDue();
+        assertEquals(1, count("status = 'FAILED' AND attempts = 3"));
+    }
+
+    @Test
+    void twoThreadsNeverSendTheSameEmailAtOnce() throws Exception {
+        doThrow(new IllegalStateException("mail server is down")).doCallRealMethod().when(gateway).send(any(), any(), any());
+        confirmBest(caseWithCandidates(AISHA));
+        awaitFailedAttempts(1);
+        makeDue();
+        int threads = 8;
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
+            for (int i = 0; i < threads; i++) pool.submit(() -> { start.await(); sender.retryDue(); return null; });
+            start.countDown();
+        }                                                                   // close() waits for all of them
+        assertEquals(1, count("status = 'SENT' AND attempts = 2"));
+        verify(gateway, times(2)).send(any(), any(), any());                // the failed one and one retry
     }
 
     @Test
