@@ -301,20 +301,9 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .legend-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
 
 /* ---------------------------------------------------------------- login: what the app does left, sign-in card right */
-/* The globe's horizon rises from the footer, behind the content; the stage clips what sticks out at the sides */
-.login-stage { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 180px; }
-.login-stage + .footer { margin-top: 0; }
-.login-stage > * { position: relative; }
-.login-stage > .login-globe { position: absolute; bottom: 0; left: 50%; width: 1200px; max-width: none; transform: translateX(calc(-50% + 60px)); pointer-events: none; user-select: none; }
-@media (max-width: 1279px) { .login-stage > .login-globe { width: 900px; } }      /* less room: stay below the text */
-@media (max-width: 1023px) {
-  .login-stage { padding-bottom: 260px; }      /* one column: the globe gets a place of its own under the content */
-  .login-stage > .login-globe { width: 1000px; transform: translateX(-50%); }
-}
-@media (max-width: 767px) { .login-stage { padding-bottom: 170px; } .login-stage > .login-globe { width: 640px; } }
 .login-hero { display: grid; grid-template-columns: minmax(0, 1fr) 416px; gap: var(--space-xxl) var(--space-gutter); align-items: start;
   padding-top: var(--space-xxl); }
-.login-intro { display: grid; gap: var(--space-xxl); max-width: 520px; }
+.login-intro { display: grid; gap: var(--space-xxl); max-width: 640px; }
 .steps { list-style: none; margin: 0; padding: 0; }
 .steps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
 .login-card, .login-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
@@ -322,7 +311,6 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .demo-accounts { display: grid; gap: var(--space-sm); padding-top: var(--space-md); margin-top: var(--space-xs); }
 @media (max-width: 1023px) {
   .login-hero { grid-template-columns: minmax(0, 1fr); }
-  .login-intro { max-width: 640px; }
   .login-card { max-width: 480px; }
 }
 /* On phones signing in comes before the explanation */
