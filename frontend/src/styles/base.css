@@ -57,7 +57,7 @@ a { color: inherit; }
 .btn-quiet:hover:not(:disabled) { background: var(--color-surface-strong); border-color: transparent; color: var(--color-ink); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn-wide { width: 100%; }
-@media (prefers-reduced-motion: reduce) { .btn, .segment span, .nav-link, .stat { transition: none; } .btn:active:not(:disabled) { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .segment span, .nav-link, .stat, .file-drop { transition: none; } .btn:active:not(:disabled) { transform: none; } }
 
 /* ---------------------------------------------------------------- segmented control: one choice of a few, 36px */
 .segmented { display: inline-flex; padding: 3px; gap: 2px; height: var(--control-height); max-width: 100%;
@@ -84,8 +84,27 @@ a { color: inherit; }
 .input-action { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 var(--space-xs); border: 0; background: none;
   border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--color-ink-muted); cursor: pointer; }
 .input-action:hover { color: var(--color-ink); background: var(--color-surface-card); }
-.field input[type="file"] { max-width: 100%; }
 .input:focus { outline: none; border-color: var(--color-charcoal); }
+
+/* Selects get our own chevron instead of the browser's */
+select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; background-repeat: no-repeat; background-position: right 12px center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%235e5d59' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E"); }
+
+/* A form's sections: what it is about on the left, its fields on the right */
+.form-section { display: grid; grid-template-columns: 280px minmax(0, 720px); gap: var(--space-lg) var(--space-xxl); padding: var(--space-xl) 0; border-top: 1px solid var(--color-hairline); }
+.form-section > div:first-child:not(.form-actions) { display: grid; gap: var(--space-xxs); align-content: start; }
+.form-actions { grid-column: 2; }
+@media (max-width: 1023px) { .form-section { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg) 0; } .form-actions { grid-column: 1; } }
+
+/* The file input lies invisibly over the whole area */
+.file-drop { position: relative; display: grid; justify-items: center; gap: var(--space-xxs); padding: var(--space-xxl) var(--space-lg); text-align: center;
+  background: var(--color-surface-card); border: 1px dashed var(--color-hairline-strong); border-radius: var(--radius-xl);
+  transition: background-color 120ms, border-color 120ms; }
+.file-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-drop svg { color: var(--color-ink-muted); margin-bottom: var(--space-xs); }
+.file-drop label { overflow-wrap: anywhere; }
+.file-drop:hover, .file-drop.over { background: var(--color-surface-strong); border-color: var(--color-charcoal); }
+.file-drop:has(input:focus-visible) { outline: 2px solid var(--color-charcoal); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- surfaces */
 .card { background: var(--color-surface-card); border-radius: var(--radius-xl); padding: var(--space-xl); }
@@ -199,6 +218,31 @@ a { color: inherit; }
   .case-table .case-review:empty { display: none; }
 }
 
+/* Other tables on phones: the main cell (and maybe one at its side) first, the rest as small print under it */
+@media (max-width: 767px) {
+  .table.stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table.stacked, .table.stacked tbody { display: block; }
+  .table.stacked tr { display: flex; flex-wrap: wrap; gap: var(--space-xxs) var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-hairline); }
+  .table.stacked td { padding: 0; border: 0; font-size: 13px; line-height: 20px; color: var(--color-ink-muted); }
+  .table.stacked .main { order: -2; flex: 1 1 100%; font-size: 15px; line-height: 22px; color: var(--color-ink); }
+  .table.stacked tr:has(.side) .main { flex-basis: calc(100% - 126px); }
+  .table.stacked .side { order: -1; flex: 0 0 110px; text-align: right; }
+  .table.stacked td[data-label]::before { content: attr(data-label) " "; font-family: var(--font-sans); }
+  .table.stacked td:empty { display: none; }
+}
+
+/* ---------------------------------------------------------------- loading placeholders */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.loading-rows { animation: appear 200ms 150ms backwards; }      /* a quick answer never shows them */
+.loading-row { display: flex; gap: var(--space-xl); padding: 19px 0; border-bottom: 1px solid var(--color-hairline); }
+.loading-row span { height: 14px; border-radius: var(--radius-xs); background: var(--color-surface-strong); animation: pulse 1.6s ease-in-out infinite; }
+.loading-row span:nth-child(1) { width: 12%; }
+.loading-row span:nth-child(2) { width: 34%; }
+.loading-row span:nth-child(3) { width: 16%; margin-left: auto; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .loading-row span { animation: none; } }
+
 /* ---------------------------------------------------------------- status markers: dot + label (the colour exception) */
 .status { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 13px; white-space: nowrap; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--status-open)); }
@@ -251,6 +295,7 @@ a { color: inherit; }
 .leaflet-popup-content-wrapper { border-radius: var(--radius-md); background: var(--color-canvas); }
 .leaflet-popup-content { margin: var(--space-sm) var(--space-md); font-size: 13px; line-height: 20px; }
 .leaflet-bar { box-shadow: none !important; border: 1px solid var(--color-hairline) !important; }
+.leaflet-container .leaflet-control-attribution a { color: var(--color-ink-muted); }
 .legend { display: flex; gap: var(--space-md); flex-wrap: wrap; }
 .legend-item { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 13px; }
 .legend-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }

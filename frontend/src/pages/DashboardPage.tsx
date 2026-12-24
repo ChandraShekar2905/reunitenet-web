@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { AlertView, CaseSummary } from '../api/types'
 import { AlertList } from '../components/AlertList'
+import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { StatusMarker } from '../components/StatusMarker'
 import { plural } from '../format'
@@ -105,7 +106,7 @@ export function DashboardPage() {
         </div>
 
         {error && <p className="notice notice-error" role="alert" style={{ marginTop: 'var(--space-md)' }}>{error}</p>}
-        {!cases && !error && <p className="empty muted">Loading cases…</p>}
+        {!cases && !error && <LoadingRows label="Loading cases" />}
         {cases?.length === 0 && (
           <p className="empty lead-serif muted">No cases yet. A case opens when someone files a missing-person report.</p>
         )}

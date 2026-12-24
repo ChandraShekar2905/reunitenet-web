@@ -4,6 +4,8 @@ import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet'
 import type { LatLngBoundsExpression } from 'leaflet'
 import { ApiError, api } from '../api/client'
 import type { FacilityView } from '../api/types'
+import { LoadingRows } from '../components/LoadingRows'
+import { PageHeader } from '../components/PageHeader'
 import { plural } from '../format'
 
 // Light, label-quiet basemap that sits well on the ivory canvas. Attribution is required by both providers.
@@ -47,17 +49,19 @@ export function MapPage() {
   const colors = useMemo(() => Object.fromEntries(
     [...Object.entries(TYPES), ['OTHER', OTHER] as const].map(([k, t]) => [k, cssColor(t.color)])), [])
   const total = facilities?.reduce((n, f) => n + f.survivors, 0) ?? 0
-  const located = facilities?.filter(f => f.latitude !== null && f.longitude !== null) ?? []
+  const occupied = facilities?.filter(f => f.survivors > 0).length ?? 0
+  // Biggest first: later pins are drawn on top, so a small one is never hidden under a big one.
+  const located = (facilities?.filter(f => f.latitude !== null && f.longitude !== null) ?? [])
+    .sort((a, b) => b.survivors - a.survivors)
 
   return (
     <div className="container page-body">
-      <h1 className="statement" style={{ maxWidth: 900 }}>
-        <span className="lead">Where survivors are. </span>
-        <span className="rest">
-          {facilities ? `${plural(total, 'survivor')} registered across ${plural(facilities.length, 'facility', 'facilities')}.`
-            : 'Loading facilities.'}
-        </span>
-      </h1>
+      <PageHeader title="Where survivors are">
+        <p className="page-lead">
+          {facilities ? `${plural(total, 'survivor')} registered at ${occupied} of ${plural(facilities.length, 'facility', 'facilities')}.`
+            : 'Shelters, hospitals and relief camps across the country.'}
+        </p>
+      </PageHeader>
 
       {error && <p className="notice notice-error" role="alert">{error}</p>}
 
@@ -66,7 +70,7 @@ export function MapPage() {
           {[...Object.values(TYPES), OTHER].map(t => (
             <span key={t.label} className="legend-item" style={{ '--dot': t.color } as React.CSSProperties}>{t.label}</span>
           ))}
-          <span className="caption muted">Larger pins hold more survivors.</span>
+          <span className="caption muted">Larger pins hold more survivors; hollow pins hold none.</span>
         </div>
         <div className="map-frame">
           <MapContainer bounds={USA} scrollWheelZoom={false} aria-label="Map of facilities">
@@ -76,12 +80,12 @@ export function MapPage() {
               const color = colors[f.type && TYPES[f.type] ? f.type : 'OTHER']
               return (
                 <CircleMarker key={f.facilityId} center={[f.latitude!, f.longitude!]} radius={radius(f.survivors)}
-                              pathOptions={{ color, fillColor: color, fillOpacity: 0.55, weight: 1 }}>
+                              pathOptions={{ color, fillColor: color, fillOpacity: f.survivors > 0 ? 0.55 : 0, weight: 1.5 }}>
                   <Popup>
                     <strong>{f.name}</strong><br />
                     {type.label} · {f.city}, {f.state}<br />
                     <span style={{ fontFamily: 'var(--font-mono)' }}>
-                      {f.survivors}{f.capacity ? ` / ${f.capacity}` : ''} SURVIVORS
+                      {f.survivors}{f.capacity ? ` / ${f.capacity.toLocaleString()}` : ''} SURVIVORS
                     </span>
                   </Popup>
                 </CircleMarker>
@@ -91,27 +95,27 @@ export function MapPage() {
         </div>
       </section>
 
+      {!facilities && !error && <LoadingRows label="Loading facilities" />}
+
       {/* The same data as a table: readable without the map, and by screen readers */}
       {facilities && (
         <section>
           <div className="section-head"><h2 className="heading-sm">Facilities</h2></div>
-          <div className="table-scroll">
-            <table className="table">
-              <thead><tr><th>Facility</th><th>Type</th><th>Location</th><th>Region</th><th>Survivors</th><th>Capacity</th></tr></thead>
-              <tbody>
-                {[...facilities].sort((a, b) => b.survivors - a.survivors).map(f => (
-                  <tr key={f.facilityId}>
-                    <td className="body-sm">{f.name}</td>
-                    <td><span className="legend-item" style={{ '--dot': typeOf(f).color } as React.CSSProperties}>{typeOf(f).label}</span></td>
-                    <td className="body-sm">{f.city}, {f.state}</td>
-                    <td className="body-sm">{f.regionName}</td>
-                    <td className="num">{f.survivors}</td>
-                    <td className="num">{f.capacity ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <table className="table stacked">
+            <thead><tr><th>Facility</th><th>Type</th><th>Location</th><th>Region</th><th className="right">Survivors</th><th className="right">Capacity</th></tr></thead>
+            <tbody>
+              {[...facilities].sort((a, b) => b.survivors - a.survivors).map(f => (
+                <tr key={f.facilityId}>
+                  <td className="body-sm main">{f.name}</td>
+                  <td className="side"><span className="legend-item" style={{ '--dot': typeOf(f).color } as React.CSSProperties}>{typeOf(f).label}</span></td>
+                  <td className="body-sm">{f.city}, {f.state}</td>
+                  <td className="body-sm">{f.regionName}</td>
+                  <td className="num right" data-label="Survivors">{f.survivors}</td>
+                  <td className="num right" data-label="Capacity">{f.capacity?.toLocaleString() ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
     </div>

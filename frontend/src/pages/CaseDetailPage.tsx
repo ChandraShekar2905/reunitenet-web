@@ -8,6 +8,7 @@ import { AddSiblingForm } from '../components/AddSiblingForm'
 import { CaseProgress } from '../components/CaseProgress'
 import { DownloadButtons } from '../components/DownloadButtons'
 import { FamilyEmails } from '../components/FamilyEmails'
+import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
 import { StatusMarker } from '../components/StatusMarker'
@@ -69,7 +70,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
     return (
       <div className="container page-body">
         {backLink}
-        {error ? <p className="notice notice-error" role="alert">{error}</p> : <p className="muted">Loading…</p>}
+        {error ? <p className="notice notice-error" role="alert">{error}</p> : <LoadingRows label="Loading the case" />}
       </div>
     )
   }

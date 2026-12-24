@@ -5,6 +5,8 @@ import type { AuditPageResponse } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { DownloadButtons } from '../components/DownloadButtons'
+import { LoadingRows } from '../components/LoadingRows'
+import { PageHeader } from '../components/PageHeader'
 import { formatDateTime, plural, roleLabel } from '../format'
 
 /** Who did what and when. The menu hides this page from volunteers; the backend refuses them either way. */
@@ -12,10 +14,10 @@ export function AuditPage() {
   const { user } = useAuth()
   return (
     <div className="container page-body">
-      <h1 className="statement" style={{ maxWidth: 900 }}>
-        <span className="lead">Audit trail. </span>
-        <span className="rest">Every import, report, search and decision, with who made it and when.</span>
-      </h1>
+      <PageHeader title="Audit trail"
+                  actions={can(user, 'EXPORT_REPORTS') && <DownloadButtons path="/api/audit/export" label="Download" />}>
+        <p className="page-lead">Every import, report, search and decision, with who made it and when.</p>
+      </PageHeader>
       {can(user, 'VIEW_AUDIT') ? <AuditTable />
         : <p className="notice">The audit trail is not available for your role. Coordinators and administrators can read it.</p>}
     </div>
@@ -23,7 +25,6 @@ export function AuditPage() {
 }
 
 function AuditTable() {
-  const { user } = useAuth()
   // The page number lives in the address (?page=2), so refresh, Back and shared links all keep the place.
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1)
@@ -56,33 +57,26 @@ function AuditTable() {
         )}
       </div>
 
-      {can(user, 'EXPORT_REPORTS') && (
-        <div style={{ marginTop: 'var(--space-md)' }}>
-          <DownloadButtons path="/api/audit/export" label="Download audit trail" />
-        </div>
-      )}
       {error && <p className="notice notice-error" role="alert" style={{ marginTop: 'var(--space-md)' }}>{error}</p>}
-      {!data && !error && <p className="empty muted">Loading…</p>}
+      {!data && !error && <LoadingRows label="Loading the audit trail" rows={8} />}
       {data?.entries.length === 0 && (
         <p className="empty lead-serif muted">{data.total === 0 ? 'Nothing recorded yet.' : 'There is nothing on this page.'}</p>
       )}
       {data && data.entries.length > 0 && (
-        <div className="table-scroll">
-          <table className="table">
-            <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Case</th></tr></thead>
-            <tbody>
-              {data.entries.map(e => (
-                <tr key={e.id}>
-                  <td className="caption" style={{ whiteSpace: 'nowrap' }}>{formatDateTime(e.at)}</td>
-                  <td className="body-sm">{e.username}</td>
-                  <td className="caption">{roleLabel(e.role)}</td>
-                  <td className="body-sm" style={{ minWidth: 240 }}>{e.description}</td>
-                  <td className="num" style={{ whiteSpace: 'nowrap' }}>{e.caseId ? <Link to={`/cases/${e.caseId}`}>{e.caseId}</Link> : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <table className="table stacked">
+          <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Case</th></tr></thead>
+          <tbody>
+            {data.entries.map(e => (
+              <tr key={e.id}>
+                <td className="caption" style={{ whiteSpace: 'nowrap' }}>{formatDateTime(e.at)}</td>
+                <td className="body-sm">{e.username}</td>
+                <td className="caption">{roleLabel(e.role)}</td>
+                <td className="body-sm main">{e.description}</td>
+                <td className="num" style={{ whiteSpace: 'nowrap' }}>{e.caseId && <Link to={`/cases/${e.caseId}`}>{e.caseId}</Link>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   )
