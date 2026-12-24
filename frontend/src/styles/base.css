@@ -108,7 +108,13 @@ a { color: inherit; }
   .app-header .nav-bar { flex-wrap: wrap; padding-top: var(--space-md); }
   .nav-links { order: 1; width: 100%; height: 40px; }
 }
-@media (max-width: 767px) { .nav-user { display: none; } }
+.nav-action { padding: 0 var(--space-md); }
+@media (max-width: 767px) {
+  .nav-user, .nav-action-icon { display: none; }
+  .nav-action { padding: 0 var(--space-sm); font-size: 14px; }
+  .nav-account { gap: var(--space-xxs); }
+  .nav-account .btn-quiet { padding: 0 6px; }
+}
 .wordmark { font-weight: 700; font-size: 21px; letter-spacing: -0.2px; text-decoration: none; }
 .wordmark .serif { font-family: var(--font-serif); font-weight: 500; }
 

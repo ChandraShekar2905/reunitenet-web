@@ -9,6 +9,8 @@ export function AppShell() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
   const inCases = pathname === '/' || pathname.startsWith('/cases/')      // a single case still belongs to "Cases"
+  // One black button per page: a case and the import page have their own main action, so there this one is oat.
+  const pageHasPrimary = pathname.startsWith('/cases/') || pathname === '/imports'
   return (
     <div className="page">
       <header className="app-header">
@@ -23,7 +25,12 @@ export function AppShell() {
           <div className="nav-account">
             <span className="nav-user caption muted">{user?.fullName} · {user?.roleLabel}</span>
             {can(user, 'FILE_REPORT') && pathname !== '/reports/new' && (
-              <Link to="/reports/new" className="btn btn-small">File a report</Link>
+              <Link to="/reports/new" className={`btn nav-action ${pageHasPrimary ? 'btn-secondary' : 'btn-primary'}`}>
+                <svg className="nav-action-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                </svg>
+                File a report
+              </Link>
             )}
             <button type="button" className="btn btn-small btn-quiet" onClick={logout}>Sign out</button>
           </div>
