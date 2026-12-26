@@ -3,12 +3,11 @@ import { ApiError, api } from '../api/client'
 import type { AlertView, ImportResult, RecentImport } from '../api/types'
 import { AlertList } from '../components/AlertList'
 import { FileDrop } from '../components/FileDrop'
+import { ImportList } from '../components/ImportList'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
 import { usePageTitle } from '../components/usePageTitle'
-import { formatAgo, formatDateTime, plural } from '../format'
-
-const FORMAT_LABEL = { CSV: 'CSV', XML: 'XML', LEGACY_TXT: 'Legacy text feed' } as const
+import { plural } from '../format'
 
 /** Served by the frontend itself (public/samples). One per format; the facilities match those on the map. */
 const SAMPLES = [
@@ -31,7 +30,7 @@ export function ImportPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const loadRecent = useCallback(() => api<RecentImport[]>('/api/imports')
+  const loadRecent = useCallback(() => api<RecentImport[]>('/api/imports?all=true')
     .then(list => { setRecent(list); setRecentError(null) })
     .catch((e: unknown) => setRecentError(e instanceof ApiError ? e.message : 'Could not load recent imports.')), [])
 
@@ -112,29 +111,12 @@ export function ImportPage() {
         </section>
       )}
 
-      <section>
-        <div className="section-head"><h2 className="heading-sm">Recent imports</h2></div>
-        {recentError && <p className="notice notice-error" role="alert" style={{ marginTop: 'var(--space-md)' }}>{recentError}</p>}
-        {!recent && !recentError && <LoadingRows label="Loading recent imports" />}
-        {recent?.length === 0 && <p className="empty lead-serif muted">Nothing imported yet. Try one of the sample files.</p>}
-        {recent && recent.length > 0 && (
-          <table className="table stacked">
-            <thead><tr><th>File</th><th>Format</th><th>Facility</th><th className="right">Survivors added</th><th className="after-number">By</th><th>When</th></tr></thead>
-            <tbody>
-              {recent.map(r => (
-                <tr key={r.datasetId}>
-                  <td className="body-sm main">{r.fileName}</td>
-                  <td className="caption">{FORMAT_LABEL[r.format]}</td>
-                  <td className="body-sm">{r.facilityName ?? '—'}</td>
-                  <td className="num right" data-label="Added">{r.recordsAdded}</td>
-                  <td className="caption after-number" data-label="By">{r.importedBy ?? '—'}</td>
-                  <td className="caption" title={formatDateTime(r.importedAt)}>{formatAgo(r.importedAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      {recentError && <p className="notice notice-error" role="alert">{recentError}</p>}
+      {!recent && !recentError && <LoadingRows label="Loading recent imports" />}
+      {recent && (
+        <ImportList imports={recent} onChanged={() => void loadRecent()}
+                    onDeleted={() => { setResult(null); setNewAlerts([]) }} />
+      )}
     </div>
   )
 }

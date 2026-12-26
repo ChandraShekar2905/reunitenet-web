@@ -28,6 +28,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
   someone, or changing their role or password, ends their open sessions at once instead of when their token expires.
 - **Facility imports.** Upload a shelter CSV, a hospital XML or a legacy relief-camp TXT feed. Each format
   has its own adapter, and all three produce the same survivor records.
+- **Deleting an import.** A coordinator asks for a wrong file to be removed; an administrator sees what would change, then
+  deletes or keeps it. Cases lose those candidates, and a file with a confirmed match cannot be deleted.
 - **Match search with region widening.** Search starts in the region where the person was last seen,
   widens to regions within 900 km, then searches everywhere, stopping as soon as a strong match (score ≥ 0.75)
   appears. Every candidate comes back with a per-strategy score breakdown.

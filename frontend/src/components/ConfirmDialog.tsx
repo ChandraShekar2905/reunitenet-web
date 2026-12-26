@@ -5,9 +5,10 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
  * blocks the page behind it and closes on Esc. Cancel comes first, so it has the focus when the dialog opens,
  * unless the dialog holds fields: then the first field has it, and Enter confirms once the browser finds them valid.
  */
-export function ConfirmDialog({ title, confirmLabel, busy, error, onConfirm, onCancel, children }: {
+export function ConfirmDialog({ title, confirmLabel, confirmDisabled = false, busy, error, onConfirm, onCancel, children }: {
   title: string
   confirmLabel: string
+  confirmDisabled?: boolean
   busy: boolean
   error: string | null
   onConfirm: () => void
@@ -34,7 +35,7 @@ export function ConfirmDialog({ title, confirmLabel, busy, error, onConfirm, onC
         {error && <p className="notice notice-error" role="alert">{error}</p>}
         <div className="dialog-actions">
           <button type="button" className="btn btn-secondary" disabled={busy} onClick={onCancel}>Cancel</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+          <button type="submit" className="btn btn-primary" disabled={busy || confirmDisabled}>
             {busy ? 'Saving…' : confirmLabel}
           </button>
         </div>
