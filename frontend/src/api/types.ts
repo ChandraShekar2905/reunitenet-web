@@ -22,6 +22,25 @@ export interface LoginResponse {
   user: UserView
 }
 
+/** An account as an administrator sees it. locked: too many wrong passwords. */
+export interface AccountView {
+  username: string
+  fullName: string
+  email: string | null
+  role: Role
+  roleLabel: string
+  active: boolean
+  locked: boolean
+  lastLogin: string | null
+}
+
+export interface RoleView {
+  role: Role
+  label: string
+  description: string
+  permissions: Permission[]
+}
+
 export type CaseStatus = 'OPEN' | 'POSSIBLE_MATCH' | 'CONFIRMED' | 'REUNITED'
 
 export interface CaseSummary {
@@ -143,7 +162,7 @@ export interface RecentImport {
   importedAt: string
 }
 
-export type ActionType = 'IMPORT' | 'REPORT' | 'SEARCH' | 'REVIEW' | 'DECISION' | 'EXPORT'
+export type ActionType = 'IMPORT' | 'REPORT' | 'SEARCH' | 'REVIEW' | 'DECISION' | 'EXPORT' | 'USER'
 
 /** One page of the audit trail, newest first; page counts from 0. usernames is everyone in the whole trail. */
 export interface AuditPageResponse {

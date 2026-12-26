@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError, wakeServer } from '../api/client'
 import type { Role } from '../api/types'
 import { useAuth } from '../auth/authContext'
+import { DEMO_ACCOUNTS } from '../auth/demoAccounts'
 import { Footer } from '../components/Footer'
 import { Segmented } from '../components/Segmented'
 import { usePageTitle } from '../components/usePageTitle'
@@ -22,19 +23,6 @@ const STEPS = [
 
 /** The free server sleeps when idle; after this long, say so rather than look stuck. */
 const SLOW_MS = 4000
-
-/**
- * Public demo accounts, shown only when their password is set at build time (VITE_DEMO_*_PASSWORD).
- * One click signs in. The passwords live in the hosting environment, never in the code. Admin is deliberately never listed.
- */
-const DEMO_ACCOUNTS = [
-  { role: 'COORDINATOR' as Role, label: 'Coordinator', username: 'coordinator',
-    can: 'Confirms matches, imports facility lists and reads the audit trail.',
-    password: import.meta.env.VITE_DEMO_COORDINATOR_PASSWORD as string | undefined },
-  { role: 'VOLUNTEER' as Role, label: 'Volunteer', username: 'volunteer',
-    can: 'Files reports, searches for matches and asks for a review.',
-    password: import.meta.env.VITE_DEMO_VOLUNTEER_PASSWORD as string | undefined },
-].filter((a): a is typeof a & { password: string } => !!a.password)
 
 /**
  * Sign-in with a role choice: an account can only sign in under its own role,

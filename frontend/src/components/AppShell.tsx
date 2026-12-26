@@ -11,8 +11,8 @@ export function AppShell() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
   const inCases = pathname === '/' || pathname.startsWith('/cases/')      // a single case still belongs to "Cases"
-  // One black button per page: a case and the import page have their own main action, so there this one is oat.
-  const pageHasPrimary = pathname.startsWith('/cases/') || pathname === '/imports'
+  // One black button per page: a case, the import page and the users page have their own main action, so there this one is oat.
+  const pageHasPrimary = pathname.startsWith('/cases/') || pathname === '/imports' || pathname === '/users'
   return (
     <div className="page">
       <header className="app-header">
@@ -23,6 +23,7 @@ export function AppShell() {
             <NavLink to="/map" className="nav-link">Map</NavLink>
             {can(user, 'IMPORT_DATA') && <NavLink to="/imports" className="nav-link">Import</NavLink>}
             {can(user, 'VIEW_AUDIT') && <NavLink to="/audit" className="nav-link">Audit</NavLink>}
+            {can(user, 'MANAGE_USERS') && <NavLink to="/users" className="nav-link">Users</NavLink>}
           </nav>
           <div className="nav-account">
             {can(user, 'FILE_REPORT') && pathname !== '/reports/new' && (

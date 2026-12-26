@@ -238,6 +238,11 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .samples ul { list-style: none; margin: 0; padding: 0; }
 .samples li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-top: 1px solid var(--color-hairline); font-size: 15px; line-height: 20px; }
 
+/* ---------------------------------------------------------------- what each role may do */
+.role-table tbody th { font: 400 15px/22px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-ink); }
+.role-table th:not(:first-child) { width: 20%; }
+@media (max-width: 767px) { .role-table thead th { font-size: 11px; letter-spacing: 0; } .role-table th:not(:first-child) { width: auto; } }
+
 /* ---------------------------------------------------------------- loading placeholders */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .loading-rows { animation: appear 200ms 150ms backwards; }      /* a quick answer never shows them */
@@ -257,6 +262,10 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .status-POSSIBLE_MATCH { --dot: var(--status-possible); }
 .status-CONFIRMED { --dot: var(--status-confirmed); }
 .status-REUNITED { --dot: var(--status-reunited); }
+.account-active { --dot: var(--status-reunited); }
+.account-locked { --dot: var(--status-error); }
+.user-table td:last-child { padding-right: 0; }
+.account-email { display: block; overflow-wrap: anywhere; }
 .tag { font: 400 11px/18px var(--font-mono); text-transform: uppercase; letter-spacing: 0.4px; padding: 0 6px;
   border: 1px solid var(--color-hairline-strong); border-radius: var(--radius-xs); color: var(--color-charcoal); }
 .tag-strong { background: var(--color-surface-strong); }
