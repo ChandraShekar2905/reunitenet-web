@@ -6,6 +6,7 @@ import com.reunitenet.model.MatchResult;
 import com.reunitenet.model.SurvivorRecord;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,10 @@ import java.util.stream.Collectors;
 @Repository                       // a @Component that also turns JPA exceptions into Spring's (DataAccessException)
 @Transactional
 public class CaseStore {
+    /** CASE-2 before CASE-10. */
+    private static final Comparator<ReunificationCase> BY_NUMBER =
+            Comparator.comparingLong(c -> Long.parseLong(c.getCaseId().replaceAll("\\D", "")));
+
     private final ReunificationCaseRepository cases;
     private final ReviewRequestRepository reviews;
     private final SurvivorRecordRepository survivors;
@@ -53,15 +58,39 @@ public class CaseStore {
      * Writes the case's current state over the saved one, or throws OptimisticLockingFailureException if someone
      * else saved it since it was loaded. The version is checked first, before any candidate row is written:
      * otherwise two searches adding the same candidates would fail on a duplicate key instead.
+     * The same goes for a candidate whose dataset was deleted since. After the version check no deletion can
+     * start before we commit (see holdChanges), so a candidate that exists now still exists then.
      */
     public void save(ReunificationCase c) {
         ReunificationCaseEntity e = cases.findById(c.getCaseId())
                 .orElseThrow(() -> new IllegalArgumentException("Case " + c.getCaseId() + " was never created"));
         em.lock(e, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+        requireCandidatesExist(c);
         e.apply(c);                              // a managed entity: changes are written at commit, no save() needed
         ReviewRequest r = c.getReviewRequest();
         if (r != null) reviews.save(ReviewRequestEntity.from(c.getCaseId(), r));
         else reviews.deleteById(c.getCaseId());
+    }
+
+    private void requireCandidatesExist(ReunificationCase c) {
+        Set<String> wanted = c.getCandidates().stream().map(MatchResult::recordId).collect(Collectors.toSet());
+        if (!wanted.isEmpty() && survivors.findExistingIds(wanted).size() < wanted.size())
+            throw new OptimisticLockingFailureException("A candidate of " + c.getCaseId() + " has just been deleted");
+    }
+
+    /**
+     * Waits for case changes in progress to finish and makes new ones wait until this transaction ends; reading goes
+     * on as usual. For the rare action that touches many cases at once. A table lock is simpler to get right here
+     * than row locks: a search may be about to add the very people being deleted to a case we have not looked at.
+     */
+    public void holdChanges() {
+        em.createNativeQuery("LOCK TABLE reunification_case IN SHARE ROW EXCLUSIVE MODE").executeUpdate();
+    }
+
+    /** The cases with a candidate from this dataset, in case order. */
+    @Transactional(readOnly = true)
+    public List<ReunificationCase> findListing(String datasetId) {
+        return cases.findIdsListingDataset(datasetId).stream().map(id -> find(id).orElseThrow()).sorted(BY_NUMBER).toList();
     }
 
     @Transactional(readOnly = true)
@@ -75,7 +104,7 @@ public class CaseStore {
                 .collect(Collectors.toMap(ReviewRequestEntity::getCaseId, ReviewRequestEntity::toDomain));
         return cases.findAllWithReportAndCandidates().stream()
                 .map(e -> toDomain(e, reviewByCase.get(e.getCaseId())))
-                .sorted(Comparator.comparingLong(c -> Long.parseLong(c.getCaseId().replaceAll("\\D", ""))))   // CASE-2 before CASE-10
+                .sorted(BY_NUMBER)
                 .toList();
     }
 

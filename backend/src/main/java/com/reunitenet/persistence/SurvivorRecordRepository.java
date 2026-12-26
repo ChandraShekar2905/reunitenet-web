@@ -16,6 +16,9 @@ public interface SurvivorRecordRepository extends JpaRepository<SurvivorRecordEn
     @Query("select s.recordId from SurvivorRecordEntity s where s.recordId in :ids")
     Set<String> findExistingIds(Collection<String> ids);
 
+    @Query("select s.recordId from SurvivorRecordEntity s where s.datasetId = :datasetId")
+    Set<String> findIdsByDataset(String datasetId);
+
     @Query("select s from SurvivorRecordEntity s join fetch s.facility")
     List<SurvivorRecordEntity> findAllWithFacility();
 

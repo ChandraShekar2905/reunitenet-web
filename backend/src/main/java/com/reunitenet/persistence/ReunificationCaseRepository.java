@@ -18,6 +18,11 @@ public interface ReunificationCaseRepository extends JpaRepository<Reunification
     @Query("select distinct c from ReunificationCaseEntity c join fetch c.report left join fetch c.candidates")
     List<ReunificationCaseEntity> findAllWithReportAndCandidates();
 
+    /** Cases with at least one candidate from this dataset. A confirmed match is always one of the candidates. */
+    @Query("select distinct c.caseId from ReunificationCaseEntity c join c.candidates m "
+            + "join SurvivorRecordEntity s on s.recordId = m.id.recordId where s.datasetId = :datasetId")
+    List<String> findIdsListingDataset(String datasetId);
+
     @Query("select new com.reunitenet.report.OperationStatistics$StatusCount(c.status, count(c)) from ReunificationCaseEntity c group by c.status")
     List<StatusCount> countByStatus();
 

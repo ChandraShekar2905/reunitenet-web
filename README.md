@@ -113,7 +113,11 @@ Errors come back as RFC 9457 problem-details JSON.
 | `GET` | `/api/reference` | `VIEW_DATA` |
 | `GET` | `/api/facilities` | `VIEW_DATA` |
 | `POST` | `/api/imports` (multipart file) | `IMPORT_DATA` |
-| `GET` | `/api/imports` (the latest ten) | `IMPORT_DATA` |
+| `GET` | `/api/imports` (the latest ten, or `?all=true`) | `IMPORT_DATA` |
+| `POST` | `/api/imports/{id}/deletion-request` | `REQUEST_DATASET_DELETION` |
+| `DELETE` | `/api/imports/{id}/deletion-request` (keep the data) | `DELETE_DATASET` |
+| `GET` | `/api/imports/{id}/deletion-impact` | `DELETE_DATASET` |
+| `DELETE` | `/api/imports/{id}` | `DELETE_DATASET` |
 | `GET` | `/api/alerts` | `VIEW_DATA` |
 | `GET` | `/api/audit?page=0` (optional: `username`, `type`) | `VIEW_AUDIT` |
 | `GET` | `/api/audit/export?format=PDF` (or `HTML`, `CSV`) | `VIEW_AUDIT` + `EXPORT_REPORTS` |
