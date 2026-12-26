@@ -1,5 +1,7 @@
 package com.reunitenet.casestate;
 
+import java.util.Set;
+
 /** A match was confirmed; the family has been notified and a reunion is arranged. */
 final class ConfirmedState implements CaseStateAPI {
     static final ConfirmedState INSTANCE = new ConfirmedState();
@@ -18,6 +20,10 @@ final class ConfirmedState implements CaseStateAPI {
     @Override public void markReunited(ReunificationCase c) { c.setState(ReunitedState.INSTANCE); }
     @Override public void requestReview(ReunificationCase c, String recordId, String by) {
         throw new InvalidTransitionException("This case is already confirmed.");
+    }
+    @Override public void withdrawCandidates(ReunificationCase c, Set<String> recordIds, String reason) {
+        c.requireConfirmedMatchStays(recordIds);
+        c.removeCandidates(recordIds, reason);
     }
     @Override public boolean isActive()     { return false; }
     @Override public CaseStatus getStatus() { return CaseStatus.CONFIRMED; }
