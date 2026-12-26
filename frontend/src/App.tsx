@@ -9,6 +9,7 @@ import { ImportPage } from './pages/ImportPage'
 import { LoginPage } from './pages/LoginPage'
 import { MapPage } from './pages/MapPage'
 import { NewReportPage } from './pages/NewReportPage'
+import { UsersPage } from './pages/UsersPage'
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
               <Route path="imports" element={<ImportPage />} />
               <Route path="audit" element={<AuditPage />} />
               <Route path="map" element={<MapPage />} />
+              <Route path="users" element={<UsersPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

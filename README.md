@@ -24,6 +24,8 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
 
 - **Role-based login.** Three roles (Administrator, Coordinator, Volunteer), each granting a fixed set
   of permissions. Stateless JWT authentication; every service method is guarded with `@PreAuthorize`.
+- **User management.** Administrators add accounts, change roles, reset passwords, and disable or unlock people. Disabling
+  someone, or changing their role or password, ends their open sessions at once instead of when their token expires.
 - **Facility imports.** Upload a shelter CSV, a hospital XML or a legacy relief-camp TXT feed. Each format
   has its own adapter, and all three produce the same survivor records.
 - **Match search with region widening.** Search starts in the region where the person was last seen,
@@ -39,7 +41,7 @@ React 19 + TypeScript + Vite · Leaflet · JUnit 5 + Testcontainers · Docker ·
 - **Emails to families.** Confirming a match or marking a case reunited writes the reporter an email. It is saved in the same
   transaction as the case change (a transactional outbox), sent in the background, and tried up to three times. Emails never
   say where the person is, because nobody has checked who filed the report. On the live demo, sending is simulated.
-- **Audit trail.** Every import, report, search and decision is recorded with who did it, in which role, and when.
+- **Audit trail.** Every import, report, search, decision and user change is recorded with who did it, in which role, and when.
   Coordinators and administrators can read it, by day, filtered by person or kind of action.
 - **Report export.** Download a case summary, the audit trail or the operation's statistics as PDF, HTML or CSV.
   Each export is itself recorded in the audit trail.

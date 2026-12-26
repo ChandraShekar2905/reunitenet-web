@@ -17,6 +17,7 @@ const TYPES: { value: ActionType; label: string }[] = [
   { value: 'REVIEW', label: 'Review requests' },
   { value: 'DECISION', label: 'Decisions' },
   { value: 'EXPORT', label: 'Downloads' },
+  { value: 'USER', label: 'User changes' },
 ]
 
 /** Who did what and when. The menu hides this page from volunteers; the backend refuses them either way. */
@@ -27,7 +28,7 @@ export function AuditPage() {
     <div className="container page-body">
       <PageHeader title="Audit trail"
                   actions={can(user, 'EXPORT_REPORTS') && <DownloadMenu path="/api/audit/export" label="Download full trail" />}>
-        <p className="page-lead">Every import, report, search and decision, with who made it and when.</p>
+        <p className="page-lead">Every import, report, search, decision and user change, with who made it and when.</p>
       </PageHeader>
       {can(user, 'VIEW_AUDIT') ? <AuditTable />
         : <p className="notice">The audit trail is not available for your role. Coordinators and administrators can read it.</p>}
