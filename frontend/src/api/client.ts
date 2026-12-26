@@ -47,6 +47,26 @@ export async function download(path: string): Promise<{ blob: Blob; fileName: st
   return { blob: await res.blob(), fileName }
 }
 
+const WAKE_RETRY_MS = 3000
+const WAKE_GIVE_UP_MS = 5 * 60_000
+
+/**
+ * Pings the health endpoint so that a sleeping server starts now, not at the first click. Settles once the server
+ * answers, the signal aborts, or five minutes have passed; it never throws, since signing in reports real failures.
+ * "no-cors": the backend allows cross-origin calls only under /api, and that something answered is all we need to know.
+ */
+export async function wakeServer(signal: AbortSignal): Promise<void> {
+  const giveUpAt = Date.now() + WAKE_GIVE_UP_MS
+  while (!signal.aborted && Date.now() < giveUpAt) {
+    try {
+      await fetch(`${API_URL}/actuator/health`, { mode: 'no-cors', cache: 'no-store', signal })
+      return
+    } catch {
+      await new Promise(resolve => setTimeout(resolve, WAKE_RETRY_MS))
+    }
+  }
+}
+
 /** What every request shares: the token, the body, and turning failures into an ApiError. */
 async function send(path: string, accept: string, { method = 'GET', body, skipAuthHandling = false }: Options = {}): Promise<Response> {
   const headers: Record<string, string> = { Accept: accept }

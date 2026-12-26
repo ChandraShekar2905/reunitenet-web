@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { ApiError } from '../api/client'
+import { ApiError, wakeServer } from '../api/client'
 import type { Role } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { Footer } from '../components/Footer'
@@ -51,13 +51,24 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [waking, setWaking] = useState(true)
   const [slow, setSlow] = useState(false)
+  const signedIn = user !== null
+  const waiting = busy || (waking && !signedIn)
+
+  // Wake the server while the visitor is still reading. Leaving the page cancels the ping.
+  useEffect(() => {
+    if (signedIn) return
+    const ping = new AbortController()
+    void wakeServer(ping.signal).then(() => { if (!ping.signal.aborted) setWaking(false) })
+    return () => ping.abort()
+  }, [signedIn])
 
   useEffect(() => {
-    if (!busy) return
+    if (!waiting) return
     const timer = setTimeout(() => setSlow(true), SLOW_MS)
     return () => { clearTimeout(timer); setSlow(false) }
-  }, [busy])
+  }, [waiting])
 
   if (user) return <Navigate to={from} replace />
 
@@ -123,7 +134,12 @@ export function LoginPage() {
 
           {/* Both ways of signing in report here, between the two */}
           {error && <p className="notice notice-error" role="alert">{error}</p>}
-          {slow && <p className="notice" role="status">The demo server is waking up. This can take about a minute.</p>}
+          {slow && (
+            <p className="notice" role="status">
+              The demo server is waking up. This can take a few minutes.
+              {busy && ' You will be signed in as soon as it is ready.'}
+            </p>
+          )}
 
           <form className={`login-form${DEMO_ACCOUNTS.length > 0 ? ' rule-top' : ''}`} onSubmit={submit} aria-labelledby="signin-title">
             <h2 id="signin-title" className={DEMO_ACCOUNTS.length > 0 ? 'title-sm' : 'heading-sm'}>
