@@ -1,6 +1,8 @@
 package com.reunitenet.casestate;
 
-/** Final state: the family is together again. The case is read-only. */
+import java.util.Set;
+
+/** Final state: the family is together again. Nobody can act on the case any more. */
 final class ReunitedState implements CaseStateAPI {
     static final ReunitedState INSTANCE = new ReunitedState();
 
@@ -15,6 +17,10 @@ final class ReunitedState implements CaseStateAPI {
     @Override public void rejectMatch(ReunificationCase c)                           { throw closed(); }
     @Override public void markReunited(ReunificationCase c)                          { throw closed(); }
     @Override public void requestReview(ReunificationCase c, String recordId, String by) { throw closed(); }
+    @Override public void withdrawCandidates(ReunificationCase c, Set<String> recordIds, String reason) {
+        c.requireConfirmedMatchStays(recordIds);
+        c.removeCandidates(recordIds, reason);
+    }
     @Override public boolean isActive()     { return false; }
     @Override public CaseStatus getStatus() { return CaseStatus.REUNITED; }
 }

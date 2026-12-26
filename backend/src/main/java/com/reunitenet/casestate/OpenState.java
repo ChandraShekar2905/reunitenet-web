@@ -1,5 +1,7 @@
 package com.reunitenet.casestate;
 
+import java.util.Set;
+
 /** A newly filed case that has no candidate matches yet. States hold no data, so one instance is shared. */
 final class OpenState implements CaseStateAPI {
     static final OpenState INSTANCE = new OpenState();
@@ -19,6 +21,7 @@ final class OpenState implements CaseStateAPI {
     @Override public void requestReview(ReunificationCase c, String recordId, String by) {
         throw new InvalidTransitionException("Search for matches before requesting a review.");
     }
+    @Override public void withdrawCandidates(ReunificationCase c, Set<String> recordIds, String reason) { /* lists nobody */ }
     @Override public boolean isActive()     { return true; }
     @Override public CaseStatus getStatus() { return CaseStatus.OPEN; }
 }

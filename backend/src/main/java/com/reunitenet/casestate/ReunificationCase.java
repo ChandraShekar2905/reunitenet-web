@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * State pattern - Context. Tracks one search from the family's report to reunion.
@@ -97,6 +99,16 @@ public class ReunificationCase {
     public void markReunited()                                      { state.markReunited(this); }
     public void requestReview(String recordId, String requestedBy)  { state.requestReview(this, recordId, requestedBy); }
 
+    /**
+     * Drops people who are leaving the registry from the candidates. Refused, with nothing changed, if one of them is
+     * the confirmed match. Returns whether this case listed any of them, so whether it needs saving.
+     */
+    public boolean withdrawCandidates(Set<String> recordIds, String reason) {
+        if (candidates.stream().noneMatch(m -> recordIds.contains(m.recordId()))) return false;
+        state.withdrawCandidates(this, recordIds, reason);      // validates and transitions
+        return true;
+    }
+
     /** Records in both histories that the sibling's report was cloned from this case. Any status allows it. */
     public void linkSibling(ReunificationCase sibling) {
         sibling.log("Sibling of " + caseId + " (" + report.profile().getFullName() + "): report copied from it");
@@ -133,6 +145,23 @@ public class ReunificationCase {
     void clearCandidates() {
         this.candidates = new ArrayList<>();
         log("Candidates rejected by volunteer");
+    }
+
+    /** Also drops a review request for one of these people: there is nobody left to review. */
+    void removeCandidates(Set<String> recordIds, String reason) {
+        int before = candidates.size();
+        candidates.removeIf(m -> recordIds.contains(m.recordId()));
+        log(reason + ": " + (before - candidates.size()) + " candidate(s) removed");
+        if (reviewRequest != null && recordIds.contains(reviewRequest.recordId())) {
+            clearReviewRequest();
+            log("Review request withdrawn: the person is no longer listed");
+        }
+    }
+
+    void requireConfirmedMatchStays(Set<String> recordIds) {
+        if (recordIds.contains(confirmedMatch.recordId()))
+            throw new InvalidTransitionException(caseId + " is " + getStatus().getLabel().toLowerCase(Locale.ROOT) + " with "
+                    + confirmedMatch.survivor().profile().getFullName() + ", so this person cannot be removed.");
     }
 
     private void log(String text) { history.add(new CaseEvent(clock.instant(), text)); }
