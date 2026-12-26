@@ -12,6 +12,7 @@ import { DownloadMenu } from '../components/DownloadMenu'
 import { FamilyEmails } from '../components/FamilyEmails'
 import { LoadingRows } from '../components/LoadingRows'
 import { PageHeader } from '../components/PageHeader'
+import { PersonFigure } from '../components/PersonFigure'
 import { Segmented } from '../components/Segmented'
 import { StatusMarker } from '../components/StatusMarker'
 import { useToast } from '../components/toastContext'
@@ -121,6 +122,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
   return (
     <div className="container page-body">
       <PageHeader back={backLink}
+                  figure={<PersonFigure age={r.age} large />}
                   title={<>{r.fullName} <StatusMarker status={c.status} label={c.statusLabel} />{c.priority && <span className="tag">Priority</span>}</>}
                   actions={
                     <>

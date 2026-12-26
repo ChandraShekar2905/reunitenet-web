@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { CandidateView, ReportView } from '../api/types'
 import { genderLabel } from '../format'
+import { PersonFigure } from './PersonFigure'
 
 /**
  * One candidate. Closed, it is a single line with the score; open, it compares what the family reported with
@@ -18,6 +19,7 @@ export function Candidate({ m, report, incidentName, open, chosen, reviewRequest
   return (
     <details className={`candidate${chosen ? ' chosen' : ''}`} open={open}>
       <summary>
+        <PersonFigure age={m.age} />
         <span className="candidate-who">
           <span className="row" style={{ gap: 'var(--space-xs)' }}>
             <strong className="title-sm">{m.fullName}</strong>

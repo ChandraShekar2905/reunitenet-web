@@ -156,6 +156,7 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .page-head-text { display: grid; gap: var(--space-xs); min-width: 0; }
 .page-head-text h1 { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); overflow-wrap: anywhere; }
 .page-head-text h1 .status, .page-head-text h1 .tag { font-weight: 400; }
+.page-head-figure { display: flex; align-items: flex-start; gap: var(--space-md); min-width: 0; }
 .page-head-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); }
 .page-lead { font: 400 17px/25.5px var(--font-serif); color: var(--color-ink-muted); max-width: 720px; }
 
@@ -288,6 +289,14 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .candidate-who { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .candidate-body { display: grid; gap: var(--space-md); padding-bottom: var(--space-lg); }
 .score-big { font: 500 26px/31px var(--font-mono); }
+
+/* Where a photo would be: a plain figure on oat, 4:5 like a portrait */
+.person-figure { flex: none; display: grid; justify-items: center; gap: var(--space-xxs); width: 36px; }
+.person-figure svg { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius-xs);
+  background: var(--color-surface-strong); fill: var(--color-ink-subtle); }
+.person-figure svg.unknown { fill: none; stroke: var(--color-ink-subtle); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
+.person-figure.large { width: 80px; }
+@media (max-width: 767px) { .person-figure.large { width: 60px; } }
 
 /* What the family reported beside what the facility recorded; stacked when the column is narrow */
 .compare { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 22px; }
