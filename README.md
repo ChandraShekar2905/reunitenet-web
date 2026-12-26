@@ -105,6 +105,9 @@ Errors come back as RFC 9457 problem-details JSON.
 |---|---|---|
 | `POST` | `/api/auth/login` | public |
 | `GET` | `/api/auth/me` | signed in |
+| `GET` | `/api/users`, `/api/users/roles` | `MANAGE_USERS` |
+| `POST` | `/api/users` | `MANAGE_USERS` |
+| `POST` | `/api/users/{username}/role` (or `disable`, `enable`, `unlock`, `password`) | `MANAGE_USERS` |
 | `GET` | `/api/reference` | `VIEW_DATA` |
 | `GET` | `/api/facilities` | `VIEW_DATA` |
 | `POST` | `/api/imports` (multipart file) | `IMPORT_DATA` |

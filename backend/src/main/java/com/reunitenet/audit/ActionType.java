@@ -10,5 +10,7 @@ public enum ActionType {
     REVIEW,
     /** Confirming or rejecting a match, or marking a case reunited. */
     DECISION,
-    EXPORT
+    EXPORT,
+    /** Adding an account or changing one. */
+    USER
 }

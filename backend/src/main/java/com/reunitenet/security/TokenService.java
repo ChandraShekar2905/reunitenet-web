@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Instant;
 
-/** Issues signed JWTs: who (sub), which role, and until when (exp). */
+/** Issues signed JWTs: who (sub), which role, until when (exp), and the account's token version. */
 @Service
 public class TokenService {
     private final JwtEncoder encoder;
@@ -36,6 +36,7 @@ public class TokenService {
                 .expiresAt(expires)
                 .claim("role", user.getRole().name())
                 .claim("name", user.getFullName())
+                .claim(CurrentAccountValidator.VERSION_CLAIM, user.getTokenVersion())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return new IssuedToken(encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue(), expires);

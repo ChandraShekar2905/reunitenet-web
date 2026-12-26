@@ -12,9 +12,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -31,7 +33,7 @@ import java.util.List;
 /**
  * The security filter chain: every HTTP request passes through these filters before reaching a controller.
  * Requests to /api/** must carry "Authorization: Bearer <JWT>"; the resource-server filter checks the
- * token's signature and expiry and turns it into the current user. @EnableMethodSecurity switches on the
+ * token's signature, expiry and account and turns it into the current user. @EnableMethodSecurity switches on the
  * @PreAuthorize checks on the services.
  */
 @Configuration
@@ -88,9 +90,12 @@ public class SecurityConfig {
         return NimbusJwtEncoder.withSecretKey(jwtKey).build();
     }
 
+    /** Checks the signature, then the expiry (the default validators), then that the account may still use the token. */
     @Bean
-    JwtDecoder jwtDecoder(SecretKey jwtKey) {
-        return NimbusJwtDecoder.withSecretKey(jwtKey).macAlgorithm(MacAlgorithm.HS256).build();
+    JwtDecoder jwtDecoder(SecretKey jwtKey, CurrentAccountValidator currentAccount) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtKey).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), currentAccount));
+        return decoder;
     }
 
     @Bean
