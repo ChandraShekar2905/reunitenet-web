@@ -25,7 +25,7 @@ export function setUnauthorizedHandler(handler: () => void) {
 }
 
 interface Options {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'DELETE'
   body?: unknown
   /** Login must not trigger the global sign-out on 401. */
   skipAuthHandling?: boolean

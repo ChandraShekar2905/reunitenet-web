@@ -22,6 +22,8 @@ const PERMISSIONS: { value: Permission; label: string }[] = [
   { value: 'REJECT_MATCH', label: 'Reject matches' },
   { value: 'MARK_REUNITED', label: 'Mark cases reunited' },
   { value: 'IMPORT_DATA', label: 'Import facility lists' },
+  { value: 'REQUEST_DATASET_DELETION', label: 'Request deletion of an import' },
+  { value: 'DELETE_DATASET', label: 'Delete imports' },
   { value: 'EXPORT_REPORTS', label: 'Download reports' },
   { value: 'VIEW_AUDIT', label: 'Read the audit trail' },
   { value: 'MANAGE_USERS', label: 'Manage users' },

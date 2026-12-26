@@ -373,6 +373,12 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 
 /* ---------------------------------------------------------------- alerts: ruled rows, no boxes */
 .alert-list { list-style: none; margin: 0; padding: 0; }
+.import-table td:last-child { padding-right: 0; }
+.import-table .main { overflow-wrap: anywhere; }
+@media (max-width: 1023px) and (min-width: 768px) { .import-table th:nth-child(2), .import-table td:nth-child(2) { display: none; } }   /* the file's extension says it too */
+@media (max-width: 767px) { .import-table td.right:last-child { margin-left: auto; } }
+.alert-list .request { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); }
+.request > div:first-child { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
 .alert-list li { display: grid; gap: 2px; padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-hairline); }
 
 /* ---------------------------------------------------------------- map */

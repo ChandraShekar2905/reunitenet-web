@@ -151,7 +151,7 @@ export interface ImportResult {
   duplicatesSkipped: number
 }
 
-/** One stored import. facilityName can be null for a file that named no known facility. */
+/** One stored import. facilityName can be null for a file that named no known facility; the deletion fields are null unless requested. */
 export interface RecentImport {
   datasetId: string
   fileName: string
@@ -160,6 +160,18 @@ export interface RecentImport {
   recordsAdded: number
   importedBy: string | null
   importedAt: string
+  deletionRequestedBy: string | null
+  deletionRequesterRole: Role | null
+  deletionReason: string | null
+  deletionRequestedAt: string | null
+}
+
+/** What deleting an import would change. It is refused while blockingCases names any case. */
+export interface DeletionImpact {
+  people: number
+  changedCases: string[]
+  reopenedCases: string[]
+  blockingCases: string[]
 }
 
 export type ActionType = 'IMPORT' | 'REPORT' | 'SEARCH' | 'REVIEW' | 'DECISION' | 'EXPORT' | 'USER'

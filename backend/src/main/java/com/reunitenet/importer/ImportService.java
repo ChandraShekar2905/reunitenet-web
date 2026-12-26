@@ -85,11 +85,11 @@ public class ImportService {
                 records.size(), added.size(), records.size() - added.size());
     }
 
-    /** The latest imports. A file with nothing new stored no dataset, so it is not in the list. */
+    /** The latest ten imports, or all of them. A file with nothing new stored no dataset, so it is not in the list. */
     @PreAuthorize("hasAuthority('IMPORT_DATA')")
     @Transactional(readOnly = true)
-    public List<RecentImport> recentImports() {
-        return datasets.findNewest(Limit.of(RECENT));
+    public List<RecentImport> imports(boolean all) {
+        return datasets.findNewest(all ? Limit.unlimited() : Limit.of(RECENT));
     }
 
     private static List<SurvivorRecord> read(String fileName, SurvivorRecordSourceAPI source) {

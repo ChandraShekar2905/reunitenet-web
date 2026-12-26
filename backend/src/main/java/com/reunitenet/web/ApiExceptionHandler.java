@@ -6,6 +6,8 @@ import com.reunitenet.importer.UnknownFacilityException;
 import com.reunitenet.importer.UnsupportedFormatException;
 import com.reunitenet.service.AccountConflictException;
 import com.reunitenet.service.CaseNotFoundException;
+import com.reunitenet.service.DatasetConflictException;
+import com.reunitenet.service.DatasetNotFoundException;
 import com.reunitenet.service.InvalidAccountException;
 import com.reunitenet.service.UnknownReferenceException;
 import com.reunitenet.service.UserNotFoundException;
@@ -40,7 +42,7 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Sign-in failed: check your username, password and role.");
     }
 
-    @ExceptionHandler({CaseNotFoundException.class, UserNotFoundException.class})
+    @ExceptionHandler({CaseNotFoundException.class, UserNotFoundException.class, DatasetNotFoundException.class})
     ProblemDetail notFound(RuntimeException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
@@ -51,8 +53,8 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
-    @ExceptionHandler(AccountConflictException.class)
-    ProblemDetail accountConflict(AccountConflictException e) {
+    @ExceptionHandler({AccountConflictException.class, DatasetConflictException.class})
+    ProblemDetail conflict(RuntimeException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
