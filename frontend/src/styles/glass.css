@@ -10,10 +10,19 @@ body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-even
     radial-gradient(50vw 45vh at 4% 0%, rgb(176 138 62 / 0.16), transparent 70%),
     radial-gradient(60vw 50vh at 50% 108%, rgb(93 127 90 / 0.14), transparent 70%); }
 
-.menu-panel, .dialog { border: 1px solid var(--glass-edge); background: var(--glass-fill-thick); box-shadow: var(--glass-shine), var(--glass-shadow);
+.menu-panel, .dialog, .card.login-card, .legend, .map-frame .map-reset, .map-frame .leaflet-container .leaflet-bar, .map-frame .leaflet-popup-content-wrapper { border: 1px solid var(--glass-edge); background: var(--glass-fill-thick); box-shadow: var(--glass-shine), var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.card.login-card, .legend, .map-frame .map-reset, .map-frame .leaflet-container .leaflet-bar { background: var(--glass-fill); }      /* short labels, or a calm backdrop: thinner */
 .toast { border: 1px solid rgb(255 255 255 / 0.14); background: var(--glass-fill-dark); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+.map-frame .map-reset:hover:not(:disabled) { background: var(--color-canvas); }
+
+/* The sign-in card floats over stronger washes: the page has little else for its glass to pick up */
+.page:has(.login-card)::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(38vw 46vh at 92% 22%, rgb(79 122 140 / 0.3), transparent 72%),
+    radial-gradient(34vw 42vh at 62% 74%, rgb(176 138 62 / 0.22), transparent 72%); }
 
 /* The header's glass is a layer of its own behind its content. An element with backdrop-filter limits what glass inside it
    can see, so on the header itself it would leave the account menu, which opens from it, with nothing to blur. */
@@ -37,7 +46,7 @@ body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-even
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root { --glass-fill: var(--color-canvas); --glass-fill-thick: var(--color-canvas); --glass-fill-dark: var(--color-surface-dark);
     --glass-blur: none; --glass-edge: var(--color-ink-subtle); }
-  body::before { display: none; }
+  body::before, .page:has(.login-card)::before { display: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --glass-fill: var(--color-canvas); --glass-fill-thick: var(--color-canvas); --glass-fill-dark: var(--color-surface-dark); }
