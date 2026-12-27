@@ -4,6 +4,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "./tokens.css";
 @import "./glass.css";
+@import "./motion.css";
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -69,7 +70,9 @@ a { color: inherit; }
   color: var(--color-ink-muted); transition: background-color 120ms, color 120ms; }
 @media (max-width: 767px) { .segment span { padding: 0 var(--space-xs); } }
 .segment:hover span { color: var(--color-ink); }
-.segment input:checked + span { background: var(--color-canvas); box-shadow: 0 1px 3px rgb(20 20 19 / 0.14); color: var(--color-ink); }
+.segmented { --chip-inset: 3px; }
+.segmented::before { background: var(--color-canvas); box-shadow: 0 1px 3px rgb(20 20 19 / 0.14); }
+.segment input:checked + span { color: var(--color-ink); }
 .segment input:focus-visible + span { outline: 2px solid var(--color-charcoal); outline-offset: 1px; }
 
 /* ---------------------------------------------------------------- forms */
@@ -118,9 +121,10 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .app-header .nav-bar { position: relative; min-height: 56px; padding: 0 10px 0 var(--space-lg); gap: var(--space-lg); border-radius: var(--radius-full); pointer-events: auto; }
 .nav-links { display: flex; gap: 2px; }
 .nav-link { display: flex; align-items: center; height: var(--control-height); padding: 0 14px; border-radius: var(--radius-full);
-  font-size: 15px; color: var(--color-charcoal); text-decoration: none; transition: background-color 120ms; }
+  position: relative; font-size: 15px; color: var(--color-charcoal); text-decoration: none; transition: background-color 120ms; }
 .nav-link:hover { background: var(--control-fill); }
-.nav-link[aria-current="page"] { background: var(--control-fill-hover); color: var(--color-ink); font-weight: 500; }
+.nav-links::before { background: var(--control-fill-hover); }
+.nav-link[aria-current="page"] { background: none; color: var(--color-ink); font-weight: 500; }
 .nav-account { display: flex; align-items: center; gap: var(--space-xs); margin-left: auto; }
 @media (max-width: 1023px) {
   .app-header .container { padding: 0 var(--space-md); }
@@ -130,7 +134,7 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 /* Phones: the places move to a second capsule at the bottom, in reach of the thumb */
 @media (max-width: 767px) {
   .nav-links { position: fixed; z-index: 1; bottom: calc(var(--space-sm) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    width: max-content; max-width: calc(100vw - 2 * var(--space-md)); padding: 6px; border-radius: var(--radius-full); }
+    width: max-content; max-width: calc(100vw - 2 * var(--space-md)); --chip-inset: 6px; padding: 6px; border-radius: var(--radius-full); }
   .nav-link { height: 44px; padding: 0 14px; }
   .page:has(.nav-links) { padding-bottom: 80px; }
   .page:has(.nav-links) .toast-area { bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -362,7 +366,7 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; b
 .toast-area { position: fixed; z-index: 1200; inset: auto 0 var(--space-lg); display: grid; justify-items: center; padding: 0 var(--space-md); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: var(--space-sm); max-width: 100%; padding: 10px var(--space-xs) 10px var(--space-md); pointer-events: auto;
   color: var(--color-on-primary); border-radius: var(--radius-panel); font-size: 15px; line-height: 20px;
-  overflow-wrap: anywhere; animation: appear 160ms; }
+  overflow-wrap: anywhere; }
 .toast-close { flex: none; width: 28px; height: 28px; padding: 0; background: none; border: 0; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; }
 .toast-close:hover { background: rgb(255 255 255 / 0.16); }
 .toast-close:focus-visible { outline-color: var(--color-on-primary); }
