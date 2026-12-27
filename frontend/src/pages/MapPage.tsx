@@ -102,13 +102,7 @@ export function MapPage() {
       {error && <p className="notice notice-error" role="alert">{error}</p>}
 
       <section className="stack">
-        <div className="legend" aria-label="Legend">
-          {[...Object.values(TYPES), OTHER].map(t => (
-            <span key={t.label} className="legend-item" style={{ '--dot': t.color } as React.CSSProperties}>{t.label}</span>
-          ))}
-          <span className="caption muted">Larger pins hold more survivors; hollow pins hold none.</span>
-          {selected && <button type="button" className="btn btn-small legend-action" onClick={showAll}>Show all facilities</button>}
-        </div>
+        <p className="caption muted">Larger pins hold more survivors; hollow pins hold none.</p>
         <div className="map-frame" ref={frame}>
           <MapContainer ref={map} bounds={USA} scrollWheelZoom={false} aria-label="Map of facilities">
             <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
@@ -132,6 +126,12 @@ export function MapPage() {
               )
             })}
           </MapContainer>
+          <div className="legend" role="group" aria-label="Legend">
+            {[...Object.values(TYPES), OTHER].map(t => (
+              <span key={t.label} className="legend-item" style={{ '--dot': t.color } as React.CSSProperties}>{t.label}</span>
+            ))}
+          </div>
+          {selected && <button type="button" className="btn btn-small map-reset" onClick={showAll}>Show all facilities</button>}
         </div>
       </section>
 
