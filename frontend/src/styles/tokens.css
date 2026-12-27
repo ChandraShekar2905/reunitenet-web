@@ -1,5 +1,5 @@
 /*
- * Design tokens for the whole app, in one place: ivory canvas, hairline rules, no brand colour in controls.
+ * Design tokens for the whole app, in one place: ivory canvas, solid content, and glass for whatever floats above it.
  * Fonts: Inter (sans), Source Serif 4 (serif), JetBrains Mono (mono).
  */
 :root {
@@ -27,6 +27,17 @@
   --status-reunited: #5d7f5a;
   --status-error: #9c4a3c;
 
+  /* Glass: only for the layer that floats over content (navigation, menus, dialogs, messages), never for content itself */
+  --glass-fill: rgb(250 249 245 / 0.62);
+  --glass-fill-thick: rgb(250 249 245 / 0.8);        /* panels with sentences to read */
+  --glass-fill-dark: rgb(20 20 19 / 0.76);
+  --glass-blur: blur(20px) saturate(1.8);
+  --glass-edge: rgb(20 20 19 / 0.1);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(255 255 255 / 0.35), inset 1px 0 0 rgb(255 255 255 / 0.4), inset -1px 0 0 rgb(255 255 255 / 0.4);
+  --glass-shadow: 0 1px 2px rgb(20 20 19 / 0.05), 0 10px 32px rgb(20 20 19 / 0.12);
+  --control-fill: rgb(20 20 19 / 0.07);              /* quiet controls: a tint, so they work on glass and on paper */
+  --control-fill-hover: rgb(20 20 19 / 0.12);
+
   /* type */
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
@@ -38,6 +49,7 @@
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  --radius-panel: 22px;
   --radius-full: 9999px;
 
   /* spacing: 8px base */
