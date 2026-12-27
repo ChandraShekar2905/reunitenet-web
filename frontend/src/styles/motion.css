@@ -1,0 +1,38 @@
+/*
+ * Motion, in one place: short, and only where something appears, moves or opens.
+ * All of it is off for people who ask their device for less motion.
+ */
+:root { --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --ease-spring: cubic-bezier(0.3, 1.25, 0.5, 1); }
+
+/* The highlight behind the chosen option; useSlidingChip says where it is. Without motion it simply jumps. */
+.chip-track { position: relative; }
+.chip-track::before { content: ""; position: absolute; left: 0; top: var(--chip-inset, 0); bottom: var(--chip-inset, 0);
+  width: var(--chip-w, 0); transform: translateX(var(--chip-x, 0)); border-radius: var(--radius-full); opacity: 0; }
+.chip-track.has-chip::before { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip-track::before { transition: transform 320ms var(--ease-spring), width 320ms var(--ease-spring), opacity 160ms; }
+
+  /* Changing page: each section rises in, the first ones slightly ahead. Sections that load later get it when they arrive. */
+  .page-body > *, .login-intro > *, .login-card { animation: rise-in 320ms var(--ease-out) backwards; }
+  .page-body > :nth-child(2) { animation-delay: 40ms; }
+  .page-body > :nth-child(n + 3) { animation-delay: 80ms; }
+  .page-body .table, .alert-list { animation: appear 240ms; }
+
+  /* Score and capacity bars fill from the left */
+  .bar > span { transform-origin: left; animation: fill 500ms 120ms var(--ease-out) backwards; }
+  .progress li { transition: border-color 400ms, color 400ms; }
+
+  .toast { animation: toast-in 280ms var(--ease-spring); }
+  .dialog::backdrop { animation: appear 200ms; }
+
+  /* Candidates and emails unfold. A browser without ::details-content opens them at once, as before. */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; overflow-clip-margin: 4px; opacity: 0;
+    transition: height 260ms var(--ease-out), opacity 200ms, content-visibility 260ms allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+  .candidate summary::after { transition: transform 260ms var(--ease-out), margin 260ms var(--ease-out); }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@keyframes fill { from { transform: scaleX(0); } }

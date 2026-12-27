@@ -1,15 +1,23 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useLayoutEffect } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { can } from '../auth/permissions'
 import { Footer } from './Footer'
 import { Menu } from './Menu'
 import { ToastProvider } from './ToastProvider'
+import { useSlidingChip } from './useSlidingChip'
 import { Wordmark } from './Wordmark'
 
 /** Header, page content and footer for every signed-in page. The menu holds places; filing a report is an action. */
 export function AppShell() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  const navigation = useNavigationType()
+  const links = useSlidingChip<HTMLElement>('[aria-current="page"]')
+
+  // A new page starts at its top. Back and forward (POP) are left to the browser, which scrolls as far as the page has loaded.
+  useLayoutEffect(() => { if (navigation !== 'POP') window.scrollTo(0, 0) }, [pathname, navigation])
+
   const inCases = pathname === '/' || pathname.startsWith('/cases/')      // a single case still belongs to "Cases"
   // One black button per page: a case, the import page and the users page have their own main action, so there this one is oat.
   const pageHasPrimary = pathname.startsWith('/cases/') || pathname === '/imports' || pathname === '/users'
@@ -19,7 +27,7 @@ export function AppShell() {
         <div className="container">
           <div className="nav-bar">
             <Wordmark />
-            <nav className="nav-links" aria-label="Main">
+            <nav ref={links} className="nav-links chip-track" aria-label="Main">
               <Link to="/" className="nav-link" aria-current={inCases ? 'page' : undefined}>Cases</Link>
               <NavLink to="/map" className="nav-link">Map</NavLink>
               {can(user, 'IMPORT_DATA') && <NavLink to="/imports" className="nav-link">Import</NavLink>}
